@@ -10,7 +10,7 @@ Please open an issue for:
 - bugs in TERATRON itself or in the layouts and mods it ships with;
 - things a mod cannot do yet (a missing API, an event, a setting).
 
-Show what you built in [Discord](https://discord.gg/PsgRfzmUDg) or share it as a layout ([GitHub topic `teratron-layout`](https://github.com/topics/teratron-layout), see [github.com/chsxthwik/TERATRON/layouts](https://github.com/chsxthwik/TERATRON/layouts)).
+Show what you built on the [COM-X Discord](https://discord.gg/AvWstMPGpY), or share it as a layout: put it in its own GitHub repository and give that repository the topic `teratron-layout`.
 
 ## Code contributions
 
