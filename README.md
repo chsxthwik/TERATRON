@@ -41,7 +41,7 @@ The installer puts the app in your user folder (no admin needed), adds it to the
 
 One of the built-in layouts takes the same workspace back to 1998. Every terminal is a window with a title bar, your spaces are folders on the desktop, the taskbar tray shows what each agent is doing, and an assistant in the corner tells you when one is waiting. There is a Start menu, a Run box, Mines and Solitaire.
 
-<p align="center"><img src=".github/assets/teratron-98.gif" width="800" alt="TERATRON 98 starting up: a boot screen, a Welcome dialog, then a desktop where each terminal is a window. An assistant says an agent in another space is waiting; one click on Take me there opens it."></p>
+<p align="center"><img src=".github/assets/teratron-98.gif" width="800" alt="TERATRON 98: a desktop where each terminal is a window. An assistant says an agent in another space is waiting; one click on Take me there opens it."></p>
 
 Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd> to step through the layouts, or pick *Layout: TERATRON 98* in the command palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>). Log Off takes you back.
 
