@@ -1,7 +1,7 @@
 # A release: push a tag `v<version>` matching app/Cargo.toml.
 # Builds the core (Linux x86_64/aarch64, Windows x86_64) and the app
 # (Windows x86_64, Linux x86_64), attaches them to a GitHub Release, then
-# publishes the update feed on GitHub Pages (gh-pages branch):
+# publishes the update feed on GitHub Pages (the docs folder on main):
 #   app/latest.json, app/<v>/manifest.json, app/<v>/changelog.md,
 #   core/latest.json, core/<v>/manifest.json, and both install scripts.
 # The feed is written last, so nobody sees a version whose files aren't up.
@@ -163,16 +163,12 @@ jobs:
           core_min=$(tr -d '[:space:]' < app/distribution/core-version)
           generation=$(sed -n 's/^pub const GENERATION: u32 = \([0-9]*\);/\1/p' core/crates/teratron-core/src/api.rs)
           base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
-          git fetch origin gh-pages:gh-pages 2>/dev/null || true
-          if git show-ref --quiet refs/heads/gh-pages; then
-            git worktree add site gh-pages
-          else
-            git worktree add --detach site && (cd site && git checkout --orphan gh-pages && git rm -rfq . )
-          fi
+          git fetch origin main
+          git worktree add --detach feed origin/main
           python3 - "$app" "$core" "$core_min" "$generation" "$base" <<'PY'
           import hashlib, json, pathlib, shutil, sys
           app, core, core_min, generation, base = sys.argv[1:]
-          dist, site = pathlib.Path("dist"), pathlib.Path("site")
+          dist, site = pathlib.Path("dist"), pathlib.Path("feed/docs")
           def targets(prefix, exts):
               out = {}
               for f in sorted(dist.iterdir()):
@@ -201,9 +197,14 @@ jobs:
           (site / "index.html").write_text('<!doctype html><meta charset="utf-8"><title>TERATRON</title><meta http-equiv="refresh" content="0; url=https://github.com/chsxthwik/TERATRON">')
           print(json.dumps({"app": a, "core": c}, indent=2))
           PY
-          cd site
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -qm "release ${GITHUB_REF_NAME}"
-          git push origin gh-pages
+          cd feed
+          git config user.name "QUANTUM"
+          git config user.email "140636140+chsxthwik@users.noreply.github.com"
+          git add docs
+          git commit -qm "Publish the ${GITHUB_REF_NAME} update feed"
+          # main may have moved while this ran.
+          for try in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
