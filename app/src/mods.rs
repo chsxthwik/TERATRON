@@ -1,9 +1,9 @@
-//! Mods: folders of JavaScript under ~/.config/swarmux/mods that agents write and
-//! SWARMUX runs live (gpui-shell), plus the `swarmux` module they import.
+//! Mods: folders of JavaScript under ~/.config/teratron/mods that agents write and
+//! TERATRON runs live (gpui-shell), plus the `teratron` module they import.
 
 use crate::{layout::Node, links};
 use gpui::App;
-use swarmux_shell::{Capabilities, ExecuteGrant, HostError, HostModule, HostObject, HostValue, NetworkGrant};
+use teratron_shell::{Capabilities, ExecuteGrant, HostError, HostModule, HostObject, HostValue, NetworkGrant};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
@@ -38,8 +38,8 @@ thread_local! {
     static CHECKING: Cell<bool> = const { Cell::new(false) };
 }
 
-/// True while `swarmux check` loads a mod: `init()` runs there with live
-/// exec and write capabilities, so mods can see it (`swarmux.checking()`) and
+/// True while `teratron check` loads a mod: `init()` runs there with live
+/// exec and write capabilities, so mods can see it (`teratron.checking()`) and
 /// those side effects warn.
 fn checking() -> bool {
     CHECKING.with(|c| c.get())
@@ -57,11 +57,11 @@ pub fn note_fonts(cx: &gpui::App) {
     *FONTS.lock().unwrap() = names;
 }
 
-/// The app's home: `$SWARMUX_HOME` (tests, experiments), else
-/// `$XDG_CONFIG_HOME/swarmux`, else `~/.config/swarmux`, on every OS.
+/// The app's home: `$TERATRON_HOME` (tests, experiments), else
+/// `$XDG_CONFIG_HOME/teratron`, else `~/.config/teratron`, on every OS.
 pub fn app_dir() -> PathBuf {
     let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-    env("SWARMUX_HOME").unwrap_or_else(|| env("XDG_CONFIG_HOME").unwrap_or_else(|| home().join(".config")).join("swarmux"))
+    env("TERATRON_HOME").unwrap_or_else(|| env("XDG_CONFIG_HOME").unwrap_or_else(|| home().join(".config")).join("teratron"))
 }
 
 pub fn mods_dir() -> PathBuf {
@@ -80,8 +80,8 @@ pub fn write_workspace() -> std::io::Result<()> {
     if std::fs::read_to_string(dir.join("CLAUDE.md")).is_ok_and(|s| s == "@AGENTS.md\n") {
         let _ = std::fs::remove_file(dir.join("CLAUDE.md"));
     }
-    write_if_changed(&dir.join("swarmux.d.ts"), DECLARATIONS)?;
-    let types = swarmux_shell::type_declarations(&swarmux_shell::FrozenComponentRegistry::default());
+    write_if_changed(&dir.join("teratron.d.ts"), DECLARATIONS)?;
+    let types = teratron_shell::type_declarations(&teratron_shell::FrozenComponentRegistry::default());
     write_if_changed(&dir.join("gpui-kit.d.ts"), &types)?;
     let _ = std::fs::remove_dir_all(frame_dir());
     for (path, bytes) in FRAME_MODS {
@@ -302,7 +302,7 @@ fn as_shipped(dir: &Path, files: &Files) -> bool {
 
 /// File path (inside the mod) to content fingerprint.
 type Files = std::collections::BTreeMap<String, String>;
-/// Default mods SWARMUX installed, with the files as installed.
+/// Default mods TERATRON installed, with the files as installed.
 type Installed = std::collections::BTreeMap<String, Files>;
 
 /// FNV-1a: stable across builds, unlike std's hasher.
@@ -311,7 +311,7 @@ fn fingerprint(bytes: &[u8]) -> String {
     format!("{h:016x}")
 }
 
-/// Whether every file SWARMUX installed is still there as installed.
+/// Whether every file TERATRON installed is still there as installed.
 fn untouched(dir: &Path, files: &Files) -> bool {
     files.iter().all(|(path, want)| std::fs::read(dir.join(path)).is_ok_and(|b| fingerprint(&b) == *want))
 }
@@ -423,7 +423,7 @@ pub enum Request {
     /// The app icon's badge (the Dock on macOS); `None` clears it.
     SetBadge(Option<String>),
     Refresh,
-    /// From `swarmux do` / `swarmux status` (control.rs); answer on `reply`.
+    /// From `teratron do` / `teratron status` (control.rs); answer on `reply`.
     Control { cmd: Value, reply: std::sync::mpsc::Sender<Value> },
 }
 
@@ -732,7 +732,7 @@ fn read(reads: &RefCell<LiveReads>, key: &'static str, f: impl FnOnce(&Snapshot)
         }
         // Output and resizing change these numbers without invalidating mods.
         let mut panes = snapshot.panes.clone();
-        swarmux_shell::with_current_app(|cx| {
+        teratron_shell::with_current_app(|cx| {
             PANE_VIEWS.with_borrow(|views| {
                 for pane in panes.as_array_mut().into_iter().flatten() {
                     if let Some(view) = pane["pane"].as_str().and_then(|id| {
@@ -748,7 +748,7 @@ fn read(reads: &RefCell<LiveReads>, key: &'static str, f: impl FnOnce(&Snapshot)
     })
 }
 
-fn reader(reads: Rc<RefCell<LiveReads>>, key: &'static str, f: fn(&Snapshot) -> &Value) -> impl Fn(&swarmux_shell::HostArguments) -> swarmux_shell::HostResult {
+fn reader(reads: Rc<RefCell<LiveReads>>, key: &'static str, f: fn(&Snapshot) -> &Value) -> impl Fn(&teratron_shell::HostArguments) -> teratron_shell::HostResult {
     move |_| Ok(read(&reads, key, f))
 }
 
@@ -838,7 +838,7 @@ pub fn from_host(v: &HostValue) -> Value {
     }
 }
 
-pub const DECLARATIONS: &str = include_str!("../defaults/swarmux.d.ts");
+pub const DECLARATIONS: &str = include_str!("../defaults/teratron.d.ts");
 
 fn strings(v: Option<&HostValue>) -> Vec<String> {
     v.and_then(HostValue::as_array).map(|a| a.iter().filter_map(|s| s.as_str().map(str::to_owned)).collect()).unwrap_or_default()
@@ -863,7 +863,7 @@ fn exec_limit(options: Option<&HostValue>) -> Result<Duration, HostError> {
 
 pub(crate) fn run_blocking(command: &str, args: &[String], cwd: Option<String>, limit: Duration) -> Result<(i32, String, String), String> {
     use std::io::Read;
-    // The core may have no `hc` link beside it (a Windows zip has only swarmux-core.exe).
+    // The core may have no `hc` link beside it (a Windows zip has only teratron-core.exe).
     let program = if command == "hc" { crate::core_bin::path() } else { PathBuf::from(command) };
     let mut child = crate::spawn::detached_command(program)
         .args(args)
@@ -1107,7 +1107,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
         commands.retain(|(_, _, tx)| !tx.is_closed());
         commands.push((copy, inst.name.clone(), cmd_tx));
     });
-    HostModule::new("swarmux")
+    HostModule::new("teratron")
         .declarations(DECLARATIONS)
         .async_function("exec", |a| {
             let command = a.string(0)?.to_owned();
@@ -1153,7 +1153,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
         })
         .function("feedbackPasteImage", move |_| {
             if !feedback_frame { return Err(HostError::new("feedback screenshots are frame-only")); }
-            let bytes = swarmux_shell::with_current_app(|cx| {
+            let bytes = teratron_shell::with_current_app(|cx| {
                 cx.read_from_clipboard()?.entries().iter().find_map(|e| match e {
                     gpui::ClipboardEntry::Image(i) => Some(i.bytes.clone()),
                     _ => None,
@@ -1171,7 +1171,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
         })
         .async_function("feedbackPickImages", move |_| {
             if !feedback_frame { return Err(HostError::new("feedback screenshots are frame-only")); }
-            let picked = swarmux_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
+            let picked = teratron_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
                 files: true, directories: false, multiple: true, prompt: Some("Add".into()),
             })).ok_or_else(|| HostError::new("no window to pick from"))?;
             Ok(async move {
@@ -1195,7 +1195,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
         })
         .async_function("pickFolder", |a| {
             let prompt = a.get(0).map(from_host).and_then(|v| v.get("prompt").and_then(Value::as_str).map(str::to_owned)).unwrap_or_else(|| "Open".into());
-            let picked = swarmux_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
+            let picked = teratron_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
                 files: false, directories: true, multiple: false, prompt: Some(prompt.into()),
             })).ok_or_else(|| HostError::new("no window to pick from"))?;
             Ok(async move {
@@ -1207,7 +1207,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
             let options = a.get(0);
             let prompt = opt_str(options, "prompt").unwrap_or_else(|| "Open".into());
             let multiple = options.and_then(|o| o.get("multiple")).and_then(HostValue::as_bool).unwrap_or(false);
-            let picked = swarmux_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
+            let picked = teratron_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
                 files: true, directories: false, multiple, prompt: Some(prompt.into()),
             })).ok_or_else(|| HostError::new("no window to pick from"))?;
             Ok(async move {
@@ -1345,13 +1345,13 @@ fn module(inst: Instance, copy: u64) -> HostModule {
         })
         .async_function("nextCommand", move |_| {
             let rx = commands.clone();
-            Ok(async move { rx.recv().await.map(HostValue::Str).map_err(|_| HostError::new("swarmux is shutting down")) })
+            Ok(async move { rx.recv().await.map(HostValue::Str).map_err(|_| HostError::new("teratron is shutting down")) })
         })
 }
 
 /// The runtime's base layer, themed from settings.json.
 pub fn init(cx: &mut App) {
-    swarmux_shell::init(cx);
+    teratron_shell::init(cx);
     apply_theme(cx);
 }
 
@@ -1400,7 +1400,7 @@ fn capabilities_at(home: PathBuf, app: PathBuf, read_mods: bool) -> Capabilities
 }
 
 /// Checks exercise shared state in memory, without reading or writing the person's
-/// file. A check still loads the mod for real, so mods are told (`swarmux.checking()`)
+/// file. A check still loads the mod for real, so mods are told (`teratron.checking()`)
 /// and its exec and write side effects warn.
 pub fn install_check_policy() {
     CHECKING.with(|c| c.set(true));
@@ -1408,30 +1408,30 @@ pub fn install_check_policy() {
     install_policy();
 }
 
-/// What mods may touch, and the `swarmux` module they import.
+/// What mods may touch, and the `teratron` module they import.
 pub fn install_policy() -> async_channel::Receiver<Request> {
-    swarmux_shell::policy::update_default(|p| {
+    teratron_shell::policy::update_default(|p| {
         p.with_capabilities(capabilities())
             .with_host_module(module(Instance { name: String::new(), props: Value::Null }, 0))
-            .expect("swarmux module is valid")
+            .expect("teratron module is valid")
     });
     let (tx, rx) = async_channel::unbounded();
     let _ = REQUESTS.set(tx);
     rx
 }
 
-/// Gives the next mod copy to load a policy of its own: its `swarmux` module
+/// Gives the next mod copy to load a policy of its own: its `teratron` module
 /// (its props, its identity) and its localStorage file. The shell hands every
 /// view a copy of the default, so each copy needs a fresh policy for its host
 /// module. Persistent storage is shared by path.
 /// Readies the next load of `inst`; returns the copy's number (for commands).
 pub fn prepare_load(inst: &Instance) -> u64 {
     let (copy, policy) = mod_policy(inst);
-    swarmux_shell::policy::set_default(policy);
+    teratron_shell::policy::set_default(policy);
     copy
 }
 
-fn mod_policy(inst: &Instance) -> (u64, swarmux_shell::policy::Policy) {
+fn mod_policy(inst: &Instance) -> (u64, teratron_shell::policy::Policy) {
     let copy = COPY_SEQ.with(|s| {
         s.set(s.get() + 1);
         s.get()
@@ -1446,13 +1446,13 @@ fn mod_policy(inst: &Instance) -> (u64, swarmux_shell::policy::Policy) {
         inst.props.to_string().hash(&mut h);
         format!("store-{:016x}.json", h.finish())
     };
-    let policy = swarmux_shell::policy::Policy::new()
+    let policy = teratron_shell::policy::Policy::new()
         .with_application(inst.key())
         // The shipped palette reads manifests even when the app home is outside the login home.
         .with_capabilities(capabilities_at(home(), app_dir(), inst.name == "frame-palette"))
         .with_shared_storage_path(dir.join(file))
         .with_host_module(module(inst.clone(), copy))
-        .expect("swarmux module is valid");
+        .expect("teratron module is valid");
     (copy, policy)
 }
 
@@ -1465,7 +1465,7 @@ pub fn handle_link(
 ) -> impl std::future::Future<Output = anyhow::Result<String>> + use<> {
     use std::{future::{Future, poll_fn}, pin::pin, task::Poll};
     let (_, policy) = mod_policy(&Instance { name: name.to_owned(), props: Value::Null });
-    let call = swarmux_shell::ShellRuntime::call_module(dir, "link.js", "handleLink", click, Rc::new(policy), window, cx);
+    let call = teratron_shell::ShellRuntime::call_module(dir, "link.js", "handleLink", click, Rc::new(policy), window, cx);
     let timeout = cx.background_executor().timer(Duration::from_secs(30));
     async move {
         let mut call = pin!(call);
@@ -1487,12 +1487,12 @@ pub fn check_link_mod(dir: &Path) -> anyhow::Result<bool> {
     anyhow::ensure!(rules.is_empty() || has_link, "mod.json declares link_handlers but link.js is missing");
     let handles_links = standalone || !rules.is_empty();
     if handles_links {
-        swarmux_shell::ShellRuntime::check_module(dir, "link.js", "handleLink")?;
+        teratron_shell::ShellRuntime::check_module(dir, "link.js", "handleLink")?;
     }
     Ok(handles_links)
 }
 
-fn picked_files(paths: Option<Vec<PathBuf>>) -> swarmux_shell::HostResult {
+fn picked_files(paths: Option<Vec<PathBuf>>) -> teratron_shell::HostResult {
     let Some(paths) = paths.filter(|paths| !paths.is_empty()) else {
         return Ok(HostValue::Null);
     };
@@ -1508,7 +1508,7 @@ mod tests {
 
     #[test]
     fn link_check_requires_the_named_export_without_running_the_module() {
-        let dir = crate::test_tmp().join(format!("swarmux-link-export-{}", std::process::id()));
+        let dir = crate::test_tmp().join(format!("teratron-link-export-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let entry = dir.join("link.js");
         std::fs::write(&entry, "export default function handleLink() {}").unwrap();
@@ -1529,7 +1529,7 @@ mod tests {
 
     #[test]
     fn scan_and_check_reject_a_broken_manifest_when_the_mod_handles_links() {
-        let root = std::env::temp_dir().join(format!("swarmux-link-manifest-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("teratron-link-manifest-{}", std::process::id()));
         let dir = root.join("example");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("main.js"), "export default class {}").unwrap();
@@ -1559,7 +1559,7 @@ mod tests {
 
     #[test]
     fn a_nonobject_link_manifest_is_rejected_and_keeps_working_rules() {
-        let root = std::env::temp_dir().join(format!("swarmux-link-manifest-object-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("teratron-link-manifest-object-{}", std::process::id()));
         let dir = root.join("example");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("link.js"), "export function handleLink() {}").unwrap();
@@ -1732,7 +1732,7 @@ mod tests {
 
     #[test]
     fn hc_runs_the_core_the_app_uses_even_without_an_hc_link() {
-        const CHILD: &str = "SWARMUX_TEST_HC_IS_THE_CORE";
+        const CHILD: &str = "TERATRON_TEST_HC_IS_THE_CORE";
         if std::env::var_os(CHILD).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "mods::tests::hc_runs_the_core_the_app_uses_even_without_an_hc_link", "--nocapture"])
@@ -1740,19 +1740,19 @@ mod tests {
             assert!(output.status.success(), "{}\n{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
             return;
         }
-        let dir = std::env::temp_dir().join(format!("swarmux-hc-is-the-core-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("teratron-hc-is-the-core-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         #[cfg(unix)]
         let core = {
             use std::os::unix::fs::PermissionsExt;
-            let core = dir.join("swarmux-core");
+            let core = dir.join("teratron-core");
             std::fs::write(&core, "#!/bin/sh\necho \"the chosen core: $*\"\n").unwrap();
             std::fs::set_permissions(&core, std::fs::Permissions::from_mode(0o755)).unwrap();
             core
         };
         #[cfg(windows)]
         let core = {
-            let core = dir.join("swarmux-core.cmd");
+            let core = dir.join("teratron-core.cmd");
             std::fs::write(&core, "@echo the chosen core: %*\r\n").unwrap();
             core
         };
@@ -1775,7 +1775,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn exec_keeps_a_background_job_running() {
-        const CHILD: &str = "SWARMUX_TEST_BACKGROUND_EXEC";
+        const CHILD: &str = "TERATRON_TEST_BACKGROUND_EXEC";
         if std::env::var_os(CHILD).is_some() {
             let args = ["--noprofile", "--norc", "-ic", "printf ready"].map(String::from);
             let (code, stdout, stderr) = run_blocking("/bin/bash", &args, None, Duration::from_secs(2)).unwrap();
@@ -1795,7 +1795,7 @@ mod tests {
                 "script",
                 "-qec",
                 r#"exec /bin/bash --noprofile --norc -mc '
-                    "$SWARMUX_TEST_BINARY" --exact mods::tests::exec_keeps_a_background_job_running &
+                    "$TERATRON_TEST_BINARY" --exact mods::tests::exec_keeps_a_background_job_running &
                     child=$!
                     wait "$child"
                     status=$?
@@ -1808,7 +1808,7 @@ mod tests {
                 "/dev/null",
             ])
             .env(CHILD, "1")
-            .env("SWARMUX_TEST_BINARY", std::env::current_exe().unwrap())
+            .env("TERATRON_TEST_BINARY", std::env::current_exe().unwrap())
             .stdin(Stdio::null())
             .output()
             .unwrap();
@@ -1822,7 +1822,7 @@ mod tests {
         assert!(matches!(result.get("code"), Some(HostValue::Number(7.0))));
         assert!(matches!(result.get("stdout"), Some(HostValue::Str(s)) if s == "out"));
         assert!(matches!(result.get("stderr"), Some(HostValue::Str(s)) if s == "err"));
-        assert!(exec_future("swarmux_test_missing_command_638".into(), vec![], None, None, EXEC_LIMIT).await.is_err());
+        assert!(exec_future("teratron_test_missing_command_638".into(), vec![], None, None, EXEC_LIMIT).await.is_err());
         let error = exec_future("sh".into(), vec!["-c".into(), "sleep 0.15; printf late".into()], None, None, Duration::from_millis(30)).await.unwrap_err();
         assert!(error.to_string().contains("0.03 s"), "{error}");
     }
@@ -1937,9 +1937,9 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn known_agents_uses_snapshot_and_refreshes_changed_commands() {
-        let snapshot = vec![json!({"key": "claude", "run": ["swarmux_issue57_not_installed"]})];
+        let snapshot = vec![json!({"key": "claude", "run": ["teratron_issue57_not_installed"]})];
         let first = std::thread::spawn(move || known_agents(None, snapshot)).join().unwrap().unwrap();
-        assert_eq!(first[0]["run"], json!(["swarmux_issue57_not_installed"]));
+        assert_eq!(first[0]["run"], json!(["teratron_issue57_not_installed"]));
         assert_eq!(first[0]["installed"], false);
         let snapshot = vec![json!({"key": "claude", "run": ["printf"]}), json!({"key": "claude-alt", "run": ["printf"]})];
         let next = std::thread::spawn(move || known_agents(None, snapshot)).join().unwrap().unwrap();
@@ -1952,7 +1952,7 @@ mod tests {
     #[test]
     fn shared_bursts_persist_only_complete_snapshots_and_finish_at_final_state() {
         let root = if cfg!(target_os = "linux") { crate::test_tmp() } else { std::env::temp_dir() };
-        let dir = root.join(format!("swarmux-shared-stress-{}", std::process::id()));
+        let dir = root.join(format!("teratron-shared-stress-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("shared.json");
         let reading = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
@@ -1993,7 +1993,7 @@ mod tests {
     #[test]
     fn corrupt_shared_file_is_kept_before_starting_empty() {
         let root = if cfg!(target_os = "linux") { crate::test_tmp() } else { std::env::temp_dir() };
-        let dir = root.join(format!("swarmux-shared-corrupt-{}", std::process::id()));
+        let dir = root.join(format!("teratron-shared-corrupt-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("shared.json");
         let corrupt = b"{\"kept\":true} old snapshot tail";
@@ -2025,7 +2025,7 @@ mod tests {
 
     #[test]
     fn an_added_file_makes_a_shipped_mod_edited() {
-        let dir = std::env::temp_dir().join(format!("swarmux-shipped-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("teratron-shipped-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("icons")).unwrap();
         std::fs::write(dir.join("main.js"), "a").unwrap();
@@ -2046,7 +2046,7 @@ mod tests {
 
     #[test]
     fn cloned_mods_rewrite_assets_and_self_overlays_and_reject_nonobject_metadata() {
-        let root = std::env::temp_dir().join(format!("swarmux-mod-clone-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("teratron-mod-clone-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("original")).unwrap();
         std::fs::write(root.join("original/mod.json"), "{}").unwrap();
@@ -2069,7 +2069,7 @@ mod tests {
     fn layout_formatting_is_not_an_edit_and_rescued_clicks_still_apply() {
         use crate::layout::{Node, Size};
         use crate::layout_sync::State;
-        let root = std::env::temp_dir().join(format!("swarmux-layout-click-rescue-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("teratron-layout-click-rescue-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let dir = root.join("layouts");
         std::fs::create_dir_all(dir.join(".state")).unwrap();
@@ -2099,7 +2099,7 @@ mod tests {
 
     #[test]
     fn a_0_1_x_layout_is_kept_aside_quietly_not_rescued() {
-        let root = std::env::temp_dir().join(format!("swarmux-layout-0-1-x-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("teratron-layout-0-1-x-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let dir = root.join("layouts");
         std::fs::create_dir_all(&dir).unwrap();
@@ -2117,7 +2117,7 @@ mod tests {
 
     #[test]
     fn layouts_restore_preserve_edits_clicks_and_drop_only_untouched() {
-        let root = std::env::temp_dir().join(format!("swarmux-layout-sync-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("teratron-layout-sync-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let dir = root.join("layouts");
         sync_layouts(&root, &[("a", "a1"), ("b", "b1"), ("c", "c1")]).unwrap();
@@ -2143,7 +2143,7 @@ mod tests {
 
     #[test]
     fn default_mods_restore_shipped_and_move_edits_to_clones() {
-        let root = std::env::temp_dir().join(format!("swarmux-sync-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("teratron-sync-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let (mods, record) = (root.join("mods"), root.join("installed.json"));
         let read = |p: &str| std::fs::read_to_string(mods.join(p)).unwrap_or_default();

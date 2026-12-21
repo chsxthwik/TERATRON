@@ -1,4 +1,4 @@
-# swarmux-core API
+# teratron-core API
 
 `hc.openrpc.json` is the whole request/response API as an
 [OpenRPC](https://open-rpc.org) document: every method with its params,
@@ -197,7 +197,7 @@ making terminals unavailable. These methods are API-only, with no CLI verb.
 Unfiltered event subscribers receive changes as:
 
 ```
-{"jsonrpc":"2.0","method":"event","params":{"seq":43,"type":"doc","data":{"name":"swarmux","version":2}}}
+{"jsonrpc":"2.0","method":"event","params":{"seq":43,"type":"doc","data":{"name":"teratron","version":2}}}
 ```
 
 There is no `terminal` on a doc event. Changes on an added machine arrive in

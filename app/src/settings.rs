@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Mutex;
 
-/// A terminal palette, as swarmux shipped them.
+/// A terminal palette, as teratron shipped them.
 #[derive(Clone)]
 struct Palette {
     background: u32,
@@ -222,7 +222,7 @@ fn parse_theme_file(name: &str, text: &str) -> Result<(Palette, BTreeMap<String,
 
 #[test]
 fn shipped_theme_upgrades_preserve_personal_edits() {
-    let root = std::env::temp_dir().join(format!("swarmux-theme-upgrades-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("teratron-theme-upgrades-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     for (name, previous) in PREVIOUS_THEMES {
         let path = root.join(format!("{name}.json"));
@@ -375,7 +375,7 @@ pub struct Person {
     /// How big the whole app is drawn (1 = as designed). The zoom keys change it.
     pub zoom: f32,
     pub sounds: Sounds,
-    /// The swarmux-core to use, when it isn't where SWARMUX looks (core_bin.rs).
+    /// The teratron-core to use, when it isn't where TERATRON looks (core_bin.rs).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub core: Option<String>,
     /// Fonts for layouts that don't set their own.
@@ -400,7 +400,7 @@ pub struct Person {
     /// The panels' font (their sizes follow zoom).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ui_font: Option<String>,
-    /// Ignored: SWARMUX collects no usage data (telemetry.rs is a no-op).
+    /// Ignored: TERATRON collects no usage data (telemetry.rs is a no-op).
     #[serde(skip_serializing_if = "is_true")]
     pub telemetry: bool,
     /// Allow terminal programs (including remote ones) to copy text locally.
@@ -519,7 +519,7 @@ pub struct Settings {
     pub theme_dark: String,
     /// Whether the window is dark now (the person's `appearance`, else the system's).
     pub dark: bool,
-    /// Any theme color by name (see `theme()` in swarmux.d.ts), `#rrggbb` or `#rrggbbaa`.
+    /// Any theme color by name (see `theme()` in teratron.d.ts), `#rrggbb` or `#rrggbbaa`.
     pub colors: BTreeMap<String, String>,
     /// A draggable scroll position thumb at a terminal pane's right edge.
     pub pane_scrollbars: bool,
@@ -536,7 +536,7 @@ pub struct Settings {
 
 /// Attention sounds: when an agent needs you, and when one finished while you
 /// weren't looking. `done` / `blocked`: an MP3 file instead of the bundled one
-/// (absolute, or relative to ~/.config/swarmux).
+/// (absolute, or relative to ~/.config/teratron).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Sounds {
@@ -599,7 +599,7 @@ impl Settings {
             None => (DEFAULT_LIGHT.to_owned(), DEFAULT_DARK.to_owned()),
         };
         Settings {
-            // The layout's own, else the person's, else SWARMUX's.
+            // The layout's own, else the person's, else TERATRON's.
             font_family: look.font.clone().or(person.font.clone()).unwrap_or(d.font_family),
             font_size: look.font_size.or(person.font_size).unwrap_or(d.font_size),
             font_weight: look.font_weight.or(person.font_weight).unwrap_or(d.font_weight),
@@ -784,7 +784,7 @@ pub fn set(s: Settings) -> bool {
         if *c.borrow().0 == s && *c.borrow().1 == theme {
             return false;
         }
-        swarmux_shell::set_pixel_scale(s.zoom);
+        teratron_shell::set_pixel_scale(s.zoom);
         *c.borrow_mut() = (Rc::new(s), Rc::new(theme));
         true
     })
@@ -849,7 +849,7 @@ pub fn note_fonts(names: Vec<String>) {
 }
 
 /// Font files the home brings: `fonts/` and each mod's `fonts/` (a layout's
-/// look travels with its mod, as SWARMUX 98's does). Loads the ones not loaded
+/// look travels with its mod, as TERATRON 98's does). Loads the ones not loaded
 /// yet; true when any was.
 pub fn load_home_fonts(cx: &mut gpui::App) -> bool {
     static LOADED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
@@ -896,7 +896,7 @@ pub fn terminal_font() -> String {
     }
 }
 
-/// Fonts SWARMUX ships, so the defaults look the same everywhere.
+/// Fonts TERATRON ships, so the defaults look the same everywhere.
 pub const BUNDLED_FONTS: &[&[u8]] = &[
     include_bytes!("../assets/fonts/GeistMono-Variable.ttf"),
     include_bytes!("../assets/fonts/GeistMono-Italic-Variable.ttf"),

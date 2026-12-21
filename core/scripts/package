@@ -3,24 +3,24 @@
 set -eu
 export COPYFILE_DISABLE=1
 if [ "$#" -ne 2 ]; then
-    echo "usage: scripts/package <swarmux-core binary> <output.tar.gz>" >&2
+    echo "usage: scripts/package <teratron-core binary> <output.tar.gz>" >&2
     exit 2
 fi
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d "${TMPDIR:-/var/tmp}/hc-package.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 if [ -d "$1/Contents/MacOS" ]; then
-    cp -R "$1" "$work/SWARMUX Core.app"
+    cp -R "$1" "$work/TERATRON Core.app"
     # Old updaters install only this standalone signature. The bundle executable
     # is resource-sealed and cannot be copied out without invalidating it.
-    cp "$(dirname "$1")/swarmux-core" "$work/swarmux-core"
+    cp "$(dirname "$1")/teratron-core" "$work/teratron-core"
 else
-    cp "$1" "$work/swarmux-core"
+    cp "$1" "$work/teratron-core"
 fi
 cp "$root/LICENSE" "$work/LICENSE"
-cp "$root/crates/swarmux-core/THIRD-PARTY-NOTICES" "$work/THIRD-PARTY-NOTICES"
-if [ -d "$work/SWARMUX Core.app" ]; then
-    tar -czf "$2" -C "$work" swarmux-core 'SWARMUX Core.app' LICENSE THIRD-PARTY-NOTICES
+cp "$root/crates/teratron-core/THIRD-PARTY-NOTICES" "$work/THIRD-PARTY-NOTICES"
+if [ -d "$work/TERATRON Core.app" ]; then
+    tar -czf "$2" -C "$work" teratron-core 'TERATRON Core.app' LICENSE THIRD-PARTY-NOTICES
 else
-    tar -czf "$2" -C "$work" swarmux-core LICENSE THIRD-PARTY-NOTICES
+    tar -czf "$2" -C "$work" teratron-core LICENSE THIRD-PARTY-NOTICES
 fi

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The bench's scenarios in Ghostty alone and in SWARMUX 1.x inside Ghostty,
+"""The bench's scenarios in Ghostty alone and in TERATRON 1.x inside Ghostty,
 measured the same way (macOS: instructions, energy, wakeups) for a CPU
 baseline comparison.
 
-    scripts/bench_compare.py ghostty|swarmux --root <bench artifact folder>
+    scripts/bench_compare.py ghostty|teratron --root <bench artifact folder>
 
-SWARMUX 1.x runs in a throwaway session (`swarmux --session hb1`), stopped and
+TERATRON 1.x runs in a throwaway session (`teratron --session hb1`), stopped and
 deleted after. Run `scripts/bench.py` first: it writes the fake agent.
 """
 
@@ -51,7 +51,7 @@ def kill(pid):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("target", choices=["ghostty", "swarmux"])
+    ap.add_argument("target", choices=["ghostty", "teratron"])
     ap.add_argument("--root", required=True, help="artifact folder printed by scripts/bench.py")
     args = ap.parse_args()
     AGENT = os.path.join(args.root, "agent.py")
@@ -70,11 +70,11 @@ def main():
         measure("tui", [g])
         kill(g)
         return
-    env = dict(os.environ, SWARMUX_SESSION="hb1", PATH=os.path.expanduser("~/.local/bin") + ":/opt/homebrew/bin:" + os.environ["PATH"])
-    h = lambda *a: json.loads(subprocess.run(["swarmux", *a], env=env, capture_output=True, text=True).stdout or "{}")
-    g = ghostty(os.path.expanduser("~/.local/bin/swarmux"), "--session", "hb1")
-    client = int(subprocess.run(["pgrep", "-fx", "swarmux --session hb1"], capture_output=True, text=True).stdout)
-    server = int(subprocess.run(["pgrep", "-P", str(client), "-f", "swarmux server"], capture_output=True, text=True).stdout)
+    env = dict(os.environ, TERATRON_SESSION="hb1", PATH=os.path.expanduser("~/.local/bin") + ":/opt/homebrew/bin:" + os.environ["PATH"])
+    h = lambda *a: json.loads(subprocess.run(["teratron", *a], env=env, capture_output=True, text=True).stdout or "{}")
+    g = ghostty(os.path.expanduser("~/.local/bin/teratron"), "--session", "hb1")
+    client = int(subprocess.run(["pgrep", "-fx", "teratron --session hb1"], capture_output=True, text=True).stdout)
+    server = int(subprocess.run(["pgrep", "-P", str(client), "-f", "teratron server"], capture_output=True, text=True).stdout)
     procs = [g, client, server]
     focused = lambda: [p["pane_id"] for p in h("pane", "list")["result"]["panes"] if p["focused"]][0]
     try:
@@ -102,7 +102,7 @@ def main():
     finally:
         kill(g)
         for cmd in (["session", "stop", "hb1"], ["session", "delete", "hb1"]):
-            subprocess.run(["swarmux", *cmd], env=env, capture_output=True)
+            subprocess.run(["teratron", *cmd], env=env, capture_output=True)
         subprocess.run(["pkill", "-f", AGENT])
 
 

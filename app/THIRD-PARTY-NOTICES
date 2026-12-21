@@ -1,9 +1,9 @@
-SWARMUX third-party notices
-===========================
+TERATRON third-party notices
+============================
 Regenerate with just notices. See licenses/README.md.
 
 Input-SHA256: 4b36cd01f4def7ca9a02dd642a1d700e5abf621d86bd24dbb67da55c1409f3fa Cargo.lock
-Input-SHA256: 75e587a984ebce0905997b0fc51463b0a73e57248e66c0fefb46e6de2ba97dca Cargo.toml
+Input-SHA256: 711a71f7a446c5a5d1a8ef04615a6e97f8a838826b91596db9529f7e6ec34018 Cargo.toml
 Input-SHA256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4 LICENSE
 Input-SHA256: e58cb0de2dde300bcda769ca993fde2737f42c0274082f038621ab22975a49e2 about.toml
 Input-SHA256: 84a7a98c82140fb12c37fe42b93805baa16024cb3e5acc599b7ffe612c55d847 assets/fonts/LICENSE-SymbolsNerdFont.txt
@@ -11,9 +11,9 @@ Input-SHA256: 30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad a
 Input-SHA256: e5e56b793839774266243b8dd89c618f2962f098a2076757a5f2839c27eaaabd assets/fonts/OFL.txt
 Input-SHA256: 9ccb6b1a96db08162bbeea238747fcf1e6d08537260f92529ae2eebe74d0f1b3 crates/ghostty-sys/Cargo.toml
 Input-SHA256: fbc6bf4ca768aadc8a6fed045721777034e8d4e2679af7cac7facac54dbce432 crates/ghostty-sys/build.rs
-Input-SHA256: 6132ae70e0a0b104acbbfed47e935eb79deee60cbb9271ac13bd29a7248b84c2 crates/swarmux-shell/Cargo.toml
-Input-SHA256: d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811 crates/swarmux-shell/LICENSE-APACHE
-Input-SHA256: cd6a0e1b53913eb4f2559b79aae3b7877b41e9c559c56a0231501cbd0fe2ad3a crates/swarmux-shell/rquickjs-compat/Cargo.toml
+Input-SHA256: af06b5a592dd910dcac990dfd1ea6bf289f255f639c1600d8863f55379d26746 crates/teratron-shell/Cargo.toml
+Input-SHA256: d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811 crates/teratron-shell/LICENSE-APACHE
+Input-SHA256: cd6a0e1b53913eb4f2559b79aae3b7877b41e9c559c56a0231501cbd0fe2ad3a crates/teratron-shell/rquickjs-compat/Cargo.toml
 Input-SHA256: add9d7531d1b21646317a8958e38fc727506fa39d24bdecb44154d943c82753a defaults/icons/LICENSE-LobeHub.txt
 Input-SHA256: b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57 defaults/icons/LICENSE-Lucide.txt
 Input-SHA256: 16c45f9d667442781f03fa198914cc39abcaa48ec5ed8f644643e554ca2fbf63 defaults/icons/LICENSE-oh-my-pi.txt
@@ -32,7 +32,7 @@ Input-SHA256: f8ac2c75e7f629a87565c80d61ff9fe5aa15cdea0bda997d52a4dc13fdbd19cb l
 Input-SHA256: 5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177 licenses/Zig.txt
 Input-SHA256: d25e82e26acd42ca3ccc9993622631163425b869b9e16284226d534cff6470f2 licenses/highway-BSD3.txt
 Input-SHA256: 43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1 licenses/highway.txt
-Input-SHA256: 183ebe83d5cf8d69844af1d9fd6071a0268b83ce8b7034d649a60b6ead6641cc licenses/inventory.json
+Input-SHA256: 67551346bb922b3f705f3cdfc37749a15f190c20c8dc5b95da557bb1a207a876 licenses/inventory.json
 Input-SHA256: f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af licenses/musl.txt
 Input-SHA256: 204bbed08ddeeecb362b4da36d3479a0167b7356a9d6024a24f9833affbe228a licenses/simdutf-TH.txt
 Input-SHA256: fc8dbc04e03ad4efc08a647ffe7f995b811a95bc04c0e85a56d5277c6593fa5f licenses/simdutf.txt
@@ -40,7 +40,7 @@ Input-SHA256: de219cece932aad5a817bf763393d8d149d378a15d2ad5320e3331eac07626dd l
 Input-SHA256: 1eda5a3b026870c737b22e8bcd4954338612c790db688242e003f41a4fa95175 licenses/uucode-LICENSE_unicode.txt
 Input-SHA256: 312e901e142be2477b4ca859e9311f9e3f80d33372991759b7921c1893605f33 licenses/uucode.txt
 Input-SHA256: d78ac01638fd241bde2eb2952e75c40e5f5fc8dce026971b547265d3845e8333 scripts/notices.hbs
-Input-SHA256: e64fe1e58e807032d95264c946ec0f2c2fb5e0ee0be5c1bd326a89fb03eb2cbf scripts/notices.ts
+Input-SHA256: bba79f9b3339f93f1add819bbedba0b9ea3472babc6569f1223fbfea7de6bf1b scripts/notices.ts
 Input-SHA256: 386211873e5b7a02f663ae4d7adf96285999f91608f8f9f31fecfd0f4095e6f1 vendor/ghostty/LICENSE
 Input-SHA256: b878e4fc36f9c2b6c9ad82e5ceba58c91905fde89f0ac3d3cb7ab413ea029e39 vendor/ghostty/build.zig.zon
 Input-SHA256: 57103e0424e9ca660756bb2cd0475ca3057e61e7f2d4038aba2a90eae890b932 vendor/ghostty/pkg/highway/build.zig.zon
@@ -50,7 +50,7 @@ Input-SHA256: e9a4a14099a87ae063a84f7d903535dc4d9977d2554775f561db4320436fce69 v
 Input-SHA256: fc90571cbef7acefb618bfef0cf9e301d8609ecfd229f17cfce8a935be6efa28 vendor/ghostty/pkg/wuffs/build.zig.zon
 Input-SHA256: cfaa8ecc23407128fab02c87ef67d9d36ec4c0e43274b359600014a38eb8c89f vendor/ghostty/src/build/GhosttyLibVt.zig
 Input-SHA256: 447c5e414458a29d38e260621e584118e77e02e692e05ffab08107e5ab4f03da vendor/ghostty/src/build/GhosttyZig.zig
-Input-SHA256: 8febadb057479e013f3217a1137748a751e9a8b1c7c16eea927a1ecf15ff82cb vendor/gpui-kit/Cargo.toml
+Input-SHA256: 6d122ef5356c088329e527e32df17ba829221a9abc2b0681d5928aa39b880a1e vendor/gpui-kit/Cargo.toml
 Input-SHA256: d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811 vendor/gpui-kit/LICENSE-APACHE
 Input-SHA256: 61bcae330899900cb50eb30be894b46e85d1bcbad8ec119c99fa533f710fd18d vendor/gpui-kit/crates/base/Cargo.toml
 Input-SHA256: d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811 vendor/gpui-kit/crates/base/LICENSE-APACHE
@@ -2553,8 +2553,8 @@ Apache License 2.0 (Apache-2.0)
 
 ----------------------------------------------------------------------
 Apache License 2.0 (Apache-2.0)
-  swarmux 2.0.1
-  swarmux 2.0.1
+  teratron 2.0.1
+  teratron 2.0.1
 
                                  Apache License
                            Version 2.0, January 2004
@@ -2760,7 +2760,7 @@ Apache License 2.0 (Apache-2.0)
 
 ----------------------------------------------------------------------
 Apache License 2.0 (Apache-2.0)
-  swarmux 2.0.1
+  teratron 2.0.1
   codespan-reporting 0.13.1 — https://github.com/brendanzab/codespan
   crypto-primes 0.7.2 — https://github.com/entropyxyz/crypto-primes
   self_cell 1.3.0 — https://github.com/Voultapher/self_cell
@@ -12017,12 +12017,12 @@ limitations under the License.
 
 ----------------------------------------------------------------------
 Apache License 2.0 (Apache-2.0)
-  swarmux 2.0.1
-  swarmux 2.0.1
-  swarmux 2.0.1
-  swarmux 2.0.1
-  swarmux 2.0.1
-  swarmux 2.0.1
+  teratron 2.0.1
+  teratron 2.0.1
+  teratron 2.0.1
+  teratron 2.0.1
+  teratron 2.0.1
+  teratron 2.0.1
   gpui-pre 0.3.8 — https://github.com/zed-industries/zed
   gpui-pre-apple 0.3.8 — https://github.com/zed-industries/zed
   gpui-pre-linux 0.3.8 — https://github.com/zed-industries/zed
@@ -12272,10 +12272,10 @@ Apache License
 
 ----------------------------------------------------------------------
 Apache License 2.0 (Apache-2.0)
-  swarmux 2.0.1
-  swarmux 2.0.1
-  swarmux 2.0.1
-  swarmux-shell 0.7.1
+  teratron 2.0.1
+  teratron 2.0.1
+  teratron 2.0.1
+  teratron-shell 0.7.1
   gpui-base 0.7.1 — https://github.com/longbridge/gpui-kit
 
 Copyright 2024 - 2026 Longbridge <https://longbridge.com>
@@ -18683,10 +18683,10 @@ SOFTWARE.
 
 
 ----------------------------------------------------------------------
-gpui-kit shell (origin of crates/swarmux-shell)
+gpui-kit shell (origin of crates/teratron-shell)
 https://github.com/longbridge/gpui-kit/tree/1ccf011/crates/shell
 
---- crates/swarmux-shell/LICENSE-APACHE ---
+--- crates/teratron-shell/LICENSE-APACHE ---
 Copyright 2024 - 2026 Longbridge <https://longbridge.com>
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -20958,7 +20958,7 @@ SOFTWARE.
 
 
 ----------------------------------------------------------------------
-Pixelated MS Sans Serif fonts (SWARMUX 98)
+Pixelated MS Sans Serif fonts (TERATRON 98)
 https://github.com/jdan/98.css; unchanged font conversion.
 
 --- defaults/mods/win98/fonts/LICENSE-MSSansSerif.txt ---
@@ -21337,7 +21337,7 @@ Creative Commons Notice
 
 
 ----------------------------------------------------------------------
-PxPlus IBM VGA font (SWARMUX 98)
+PxPlus IBM VGA font (TERATRON 98)
 https://int10h.org/oldschool-pc-fonts/
 
 --- defaults/mods/win98/fonts/LICENSE-PxPlus.txt ---
@@ -21771,8 +21771,8 @@ Creative Commons may be contacted at creativecommons.org.
 
 
 ----------------------------------------------------------------------
-SWARMUX logo artwork
-Drawn for SWARMUX by QUANTUM (assets/icons/swarmux-ui-icon-clean.svg). SWARMUX 98 artwork is drawn by defaults/mods/win98/art/generate.ts, under the app's Apache-2.0 license.
+TERATRON logo artwork
+Drawn for TERATRON by QUANTUM (assets/icons/teratron-ui-icon-clean.svg). TERATRON 98 artwork is drawn by defaults/mods/win98/art/generate.ts, under the app's Apache-2.0 license.
 
 --- LICENSE ---
 Apache License

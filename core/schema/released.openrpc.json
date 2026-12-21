@@ -1559,7 +1559,7 @@
     "license": {
       "name": "Apache-2.0"
     },
-    "title": "swarmux-core",
+    "title": "teratron-core",
     "version": "0.1.22"
   },
   "methods": [

@@ -2,7 +2,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, Scrollbar, InputState, Input, Popup } from "gpui-base";
-import { hc, run, theme, themes, fonts, updates, settings, layouts, shared, appHome, readTextFile, writeTextFile, playSound, props, closeOverlay, notify, window } from "swarmux";
+import { hc, run, theme, themes, fonts, updates, settings, layouts, shared, appHome, readTextFile, writeTextFile, playSound, props, closeOverlay, notify, window } from "teratron";
 
 const I = (name) => `frame/settings/${name}.svg`;
 
@@ -15,7 +15,7 @@ const SECTIONS = [
   { id: "privacy", title: "Privacy", icon: "shield" },
 ];
 
-const LOOKS = { main: "SWARMUX", terminals: "Terminals", win98: "SWARMUX 98" };
+const LOOKS = { main: "TERATRON", terminals: "Terminals", win98: "TERATRON 98" };
 const APPEARANCES = [
   [null, "System"],
   ["light", "Light"],
@@ -705,7 +705,7 @@ export default class Settings extends View {
             cx.notify();
           }))));
     }
-    if (busy === "update") row.child(div().text_size(12.5).text_color(t.dim).child("Copying this computer's swarmux-core. Its terminals keep running."));
+    if (busy === "update") row.child(div().text_size(12.5).text_color(t.dim).child("Copying this computer's teratron-core. Its terminals keep running."));
     if (edit && !busy) {
       const cancel = this.button(t, `st-m-cancel-${m.name}`, "Cancel", (_e, cx) => { this.machineEdit = null; this.handle.focus(); cx.notify(); });
       if (edit.action === "rm") row.child(v_flex().gap(8)
@@ -740,7 +740,7 @@ export default class Settings extends View {
   alerts(t) {
     const sounds = this.person.sounds ?? {};
     const on = sounds.enabled !== false;
-    const file = (f) => (f ? f.split(/[\\/]/).pop() : "SWARMUX's sound");
+    const file = (f) => (f ? f.split(/[\\/]/).pop() : "TERATRON's sound");
     return v_flex()
       .w_full()
       .child(this.heading(t, "Sounds"))
@@ -799,20 +799,20 @@ export default class Settings extends View {
         : c.error
           ? [`The update failed: ${c.error}`, primary("st-core-retry", "Try again", () => run("app.update_core"))]
           : c.ready
-            ? [`${c.ready} is ready. Your terminals keep running through it.`, primary("st-core-update", "Update swarmux-core", () => run("app.update_core"))]
+            ? [`${c.ready} is ready. Your terminals keep running through it.`, primary("st-core-update", "Update teratron-core", () => run("app.update_core"))]
             : u.checks
               ? [result, check("st-check-core")]
               : ["Not checked: a build from source looks for no updates.", null];
     return v_flex()
       .w_full()
-      .child(this.heading(t, "SWARMUX"))
-      .child(this.row(t, `SWARMUX ${u.app.version}`, app[0], h_flex().gap(8).flex_none()
+      .child(this.heading(t, "TERATRON"))
+      .child(this.row(t, `TERATRON ${u.app.version}`, app[0], h_flex().gap(8).flex_none()
         .child(this.button(t, "st-whats-new", "What's new", () => { closeOverlay(props()?.overlay); run("app.whats_new"); }))
         .when(Boolean(app[1]), (el) => el.child(app[1]))))
       .child(div().h(18))
-      .child(this.heading(t, "swarmux-core"))
-      .child(this.row(t, `swarmux-core ${c.version ?? ""}`, core[0], core[1] ?? div()))
-      .child(div().pt(12).text_size(12.5).line_height("18px").text_color(t.dim).child("SWARMUX looks for both every hour and tells you in the corner. swarmux-core runs your terminals, so they keep running through its updates."));
+      .child(this.heading(t, "teratron-core"))
+      .child(this.row(t, `teratron-core ${c.version ?? ""}`, core[0], core[1] ?? div()))
+      .child(div().pt(12).text_size(12.5).line_height("18px").text_color(t.dim).child("TERATRON looks for both every hour and tells you in the corner. teratron-core runs your terminals, so they keep running through its updates."));
   }
 
 
@@ -845,7 +845,7 @@ export default class Settings extends View {
     return v_flex()
       .w_full()
       .child(this.heading(t, "Usage data"))
-      .child(this.row(t, "Nothing is collected", "SWARMUX sends no usage data, crash reports or identifiers. It only goes online to check for updates, which you can turn off above.", div()));
+      .child(this.row(t, "Nothing is collected", "TERATRON sends no usage data, crash reports or identifiers. It only goes online to check for updates, which you can turn off above.", div()));
   }
 
   // ----------------------------------------------------------------------

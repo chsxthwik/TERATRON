@@ -703,7 +703,7 @@ impl TerminalView {
         }
     }
 
-    fn dropped_from_mod(&mut self, paths: &swarmux_shell::DraggedPaths, window: &mut Window, cx: &mut Context<Self>) {
+    fn dropped_from_mod(&mut self, paths: &teratron_shell::DraggedPaths, window: &mut Window, cx: &mut Context<Self>) {
         match drag_paths::same_machine(paths, &self.address) {
             Ok(same) => {
                 self.focus.focus(window, cx);
@@ -1028,7 +1028,7 @@ impl TerminalView {
             return;
         }
         let k = &ev.keystroke;
-        // Typing clears a selection, as in SWARMUX.
+        // Typing clears a selection, as in TERATRON.
         if !k.key.starts_with("shift") && !k.key.starts_with("control") && !k.key.starts_with("alt") {
             self.clear_selection(cx);
         }
@@ -1108,13 +1108,13 @@ impl TerminalView {
         }
     }
 
-    /// The program tracks the mouse and Shift isn't held (Shift keeps the mouse SWARMUX's).
+    /// The program tracks the mouse and Shift isn't held (Shift keeps the mouse TERATRON's).
     fn takes_mouse(&self, mods: Modifiers) -> bool {
         self.grid.borrow().vt.mouse_tracking() && !mods.shift
     }
 
     /// Sends a mouse event to a program that tracks the mouse. Returns whether it did
-    /// (shift keeps the mouse for SWARMUX: selecting, the menu).
+    /// (shift keeps the mouse for TERATRON: selecting, the menu).
     fn mouse(&mut self, action: GhosttyMouseAction, button: Option<MouseButton>, pos: Point<Pixels>, mods: Modifiers) -> bool {
         let mut g = self.grid.borrow_mut();
         if !track_mouse_button(&mut g.buttons_down, action, button) {
@@ -1251,7 +1251,7 @@ impl TerminalView {
         self.selection_changed(cx);
         if matches!(step, Select::Release) {
             if crate::settings::get().copy_on_select {
-                // Copy on select, as in SWARMUX.
+                // Copy on select, as in TERATRON.
                 self.copy(cx);
             } else {
                 self.copy_primary(cx);
@@ -1316,7 +1316,7 @@ fn selection_scroll_lines(y: f32, cell_height: f32, rows: u16) -> isize {
 /// A scroll thumb's top and length in px inside a `track` px lane: the
 /// scrollable area is `total` rows, the `len`-row viewport sits `offset` rows
 /// from its top. None when nothing scrolls; `min` keeps a huge scrollback
-/// grabbable. The proportions are SWARMUX's scrollbar's.
+/// grabbable. The proportions are TERATRON's scrollbar's.
 fn scrollbar_thumb(total: u64, offset: u64, len: u64, track: f32, min: f32) -> Option<(f32, f32)> {
     if total <= len || len == 0 || track <= 0.0 {
         return None;
@@ -1352,7 +1352,7 @@ fn scrollbar_row_at(total: u64, len: u64, track: f32, min: f32, top: f32) -> usi
 
 /// A title as it's shown: an agent's spinner in front of it (`\u{2733} Fix the
 /// tests`, braille dots) is no part of it, nor braille dots after a short
-/// prefix (`\u{03c0} \u{2839} task`). SWARMUX draws its own, and a title that
+/// prefix (`\u{03c0} \u{2839} task`). TERATRON draws its own, and a title that
 /// spins would redraw every mod that shows titles, 10 times a second.
 pub(crate) fn shown_title(title: &str) -> std::borrow::Cow<'_, str> {
     use std::borrow::Cow;
@@ -1409,7 +1409,7 @@ fn is_image_bytes(bytes: &[u8]) -> bool {
 /// that path instead.
 ///
 /// macOS gives read access to the thumbnail's temporary file only to the app
-/// that received the drop; a pane's processes are children of the SWARMUX
+/// that received the drop; a pane's processes are children of the TERATRON
 /// daemon, not of this app, so they cannot open it, and the file is gone
 /// within seconds. This app can read it now, so it copies the bytes into the
 /// temp directory and the pane gets a path that stays readable.
@@ -1424,7 +1424,7 @@ fn stage_temporary_screenshot(paths: &[PathBuf]) -> Option<Vec<PathBuf>> {
     if !is_image_bytes(&bytes) {
         return None;
     }
-    let directory = std::env::temp_dir().join("swarmux-drops");
+    let directory = std::env::temp_dir().join("teratron-drops");
     std::fs::create_dir_all(&directory).ok()?;
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis();
     let name = path.file_name()?.to_str()?;
@@ -1482,7 +1482,7 @@ fn image_file(item: &ClipboardItem) -> Option<std::path::PathBuf> {
         _ => "png",
     };
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_nanos();
-    let path = std::env::temp_dir().join(format!("swarmux-paste-{stamp}.{ext}"));
+    let path = std::env::temp_dir().join(format!("teratron-paste-{stamp}.{ext}"));
     std::fs::write(&path, bytes).ok()?;
     Some(path)
 }
@@ -2365,7 +2365,7 @@ fn paint_grid(bounds: Bounds<Pixels>, grid: &Rc<RefCell<Grid>>, focused: bool, w
     {
         let mut g = grid.borrow_mut();
         g.cursor_at = frame.cursor_cell.map(|(x, y)| Bounds::new(at(x as usize, y as usize), cell));
-        // As in SWARMUX, hide on the alternate screen and below five columns.
+        // As in TERATRON, hide on the alternate screen and below five columns.
         g.thumb = None;
         g.track = None;
         let sb = g.vt.scrollbar();
@@ -2509,7 +2509,7 @@ impl Render for TerminalView {
             .relative()
             // Below 1, the layout's background shows through (cells a program colors stay solid).
             .bg(hsla(vt::theme().bg).opacity(crate::settings::get().terminal_opacity))
-            .on_action(cx.listener(|this, a: &swarmux_shell::action::ShellAction, window, cx| {
+            .on_action(cx.listener(|this, a: &teratron_shell::action::ShellAction, window, cx| {
                 if this.find_field_focused(window, cx) {
                     let action: Option<Box<dyn gpui::Action>> = match a.id() {
                         "terminal.copy" => Some(Box::new(gpui_base::input::Copy)),
@@ -2583,13 +2583,13 @@ impl Render for TerminalView {
                 }
                 drop(g);
                 if this.mouse(GHOSTTY_MOUSE_ACTION_PRESS, Some(ev.button), ev.position, ev.modifiers) {
-                    // The program took the click: SWARMUX's old selection ends, so a copy can't repeat it.
+                    // The program took the click: TERATRON's old selection ends, so a copy can't repeat it.
                     this.clear_selection(cx);
                 } else {
                     this.start_selection(ev.position, ev.modifiers.shift && ev.click_count <= 1, cx);
                 }
             }))
-            // Right-click is SWARMUX's menu, even when the program tracks the mouse
+            // Right-click is TERATRON's menu, even when the program tracks the mouse
             // (agent TUIs do, and then a pane had no menu at all), unless the pane
             // sends right-clicks to its program.
             .on_mouse_down(MouseButton::Right, cx.listener(|this, ev: &MouseDownEvent, _, cx| {
@@ -2875,7 +2875,7 @@ mod tests {
         use crate::{links, mods};
         use gpui::*;
 
-        let cwd = std::env::temp_dir().join(format!("swarmux-terminal-link-scan-{}", std::process::id()));
+        let cwd = std::env::temp_dir().join(format!("teratron-terminal-link-scan-{}", std::process::id()));
         let joined = cwd.join("./abc/defg/x.png");
         std::fs::create_dir_all(joined.parent().unwrap()).unwrap();
         std::fs::write(&joined, "").unwrap();
@@ -3066,7 +3066,7 @@ mod tests {
         cx.simulate_mouse_up(far, MouseButton::Left, shift);
         assert_eq!(selected(cx).as_deref(), Some("beta gamma\nsecond"), "Shift+click keeps the start and moves the end");
 
-        // In a program that tracks the mouse, Shift keeps the click SWARMUX's and still extends.
+        // In a program that tracks the mouse, Shift keeps the click TERATRON's and still extends.
         root.update(cx, |root, cx| root.0.update(cx, |t, _| t.grid.borrow_mut().vt.write(b"\x1b[?1000h\x1b[?1006h")));
         let back = at(cx, 0., 0.);
         cx.simulate_mouse_down(back, MouseButton::Left, shift);
@@ -3289,7 +3289,7 @@ mod tests {
     fn macos_edit_menu_follows_keyboard_focus(cx: &mut gpui::TestAppContext) {
         use gpui::*;
         use gpui_base::input::{Input, InputState};
-        use swarmux_shell::action::ShellAction;
+        use teratron_shell::action::ShellAction;
 
         struct Root {
             terminal: Entity<super::TerminalView>,
@@ -3428,8 +3428,8 @@ mod tests {
         struct Root(Entity<super::TerminalView>);
         impl Render for Root {
             fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-                div().key_context("SWARMUX").size_full()
-                    .on_action(cx.listener(|this, action: &swarmux_shell::action::ShellAction, _, cx| {
+                div().key_context("TERATRON").size_full()
+                    .on_action(cx.listener(|this, action: &teratron_shell::action::ShellAction, _, cx| {
                         match action.id() {
                             "terminal.paste" => this.0.update(cx, |terminal, cx| terminal.paste(cx)),
                             "terminal.copy" => { this.0.update(cx, |terminal, cx| terminal.copy(cx)); }
@@ -3697,9 +3697,9 @@ mod tests {
         impl Render for Root {
             fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
                 div()
-                    .key_context("SWARMUX")
+                    .key_context("TERATRON")
                     .size_full()
-                    .on_action(cx.listener(|this, action: &swarmux_shell::action::ShellAction, window, cx| {
+                    .on_action(cx.listener(|this, action: &teratron_shell::action::ShellAction, window, cx| {
                         if action.id() == "terminal.search" {
                             this.0.update(cx, |terminal, cx| terminal.open_search(window, cx));
                         } else {
@@ -3997,7 +3997,7 @@ mod tests {
                     if let RowOp::Text { line, .. } = op { assert_eq!(line.font_size, px(24.)); }
                 }
             }
-            if let Ok(path) = std::env::var("SWARMUX_SYMBOL_PIXELS") { image.save(path).unwrap(); }
+            if let Ok(path) = std::env::var("TERATRON_SYMBOL_PIXELS") { image.save(path).unwrap(); }
             let scale = window.scale_factor();
             let cell = cell_size(window);
             for (y, slots) in [1, 1, 1, 2, 2, 2, 1].into_iter().enumerate() {
@@ -4403,7 +4403,7 @@ mod tests {
         assert_eq!(shown_title("\u{2733} Fix the tests"), "Fix the tests", "Claude Code's");
         assert_eq!(shown_title("\u{280b} working"), "working", "braille");
         assert_eq!(shown_title("\u{25d0} \u{2733}  two of them"), "two of them");
-        assert_eq!(shown_title("~/Projects/swarmux"), "~/Projects/swarmux", "a folder keeps its ~");
+        assert_eq!(shown_title("~/Projects/teratron"), "~/Projects/teratron", "a folder keeps its ~");
         assert_eq!(shown_title("\u{03c0} - pi"), "\u{03c0} - pi", "a letter is no spinner");
         assert_eq!(shown_title("\u{2733}"), "\u{2733}", "nothing after it: kept");
         assert_eq!(shown_title("\u{2713} build"), "\u{2713} build", "a status icon stays");
@@ -4420,7 +4420,7 @@ mod tests {
         assert_eq!(shown_title("\u{2733} Fix the tests"), "Fix the tests", "Claude Code's");
         assert_eq!(shown_title("repo \u{00b7} branch"), "repo \u{00b7} branch", "a middle dot between words stays");
         assert_eq!(shown_title("\u{03c0} \u{00b7} task"), "\u{03c0} \u{00b7} task", "only braille after a prefix");
-        assert_eq!(shown_title("swarmux \u{2839} task"), "swarmux \u{2839} task", "a word is no prefix");
+        assert_eq!(shown_title("teratron \u{2839} task"), "teratron \u{2839} task", "a word is no prefix");
         assert_eq!(shown_title("\u{2839}"), "\u{2839}", "only a spinner: kept");
         assert_eq!(shown_title("\u{2839} \u{2838}"), "\u{2839} \u{2838}");
     }
@@ -4642,14 +4642,14 @@ mod tests {
     #[cfg(not(windows))]
     fn a_screenshot_thumbnail_is_staged_where_a_pane_can_read_it() {
         use super::{is_temporary_screenshot, stage_temporary_screenshot};
-        let root = std::env::temp_dir().join(format!("swarmux-drop-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("teratron-drop-test-{}", std::process::id()));
         let thumbnail = root.join("T/TemporaryItems/NSIRD_screencaptureui_vKTdfp/Screenshot 2026-10-16 at 2.09.54 PM.png");
         std::fs::create_dir_all(thumbnail.parent().unwrap()).unwrap();
         std::fs::write(&thumbnail, b"\x89PNG\r\n\x1a\nrest").unwrap();
         assert!(is_temporary_screenshot(&thumbnail));
         let staged = stage_temporary_screenshot(std::slice::from_ref(&thumbnail)).expect("staged");
         assert_eq!(staged.len(), 1);
-        assert!(staged[0].starts_with(std::env::temp_dir().join("swarmux-drops")));
+        assert!(staged[0].starts_with(std::env::temp_dir().join("teratron-drops")));
         assert_ne!(staged[0], thumbnail);
         assert_eq!(std::fs::read(&staged[0]).unwrap(), b"\x89PNG\r\n\x1a\nrest");
         std::fs::remove_dir_all(&root).ok();
@@ -4826,7 +4826,7 @@ mod tests {
         let _guard = OPTION_AS_ALT_TEST_LOCK.lock().unwrap();
         #[cfg(target_os = "macos")]
         gpui_macos::set_option_as_alt(Some(gpui_macos::OptionAsAlt::None));
-        // SWARMUX keeps native Option text on macOS (libghostty's default
+        // TERATRON keeps native Option text on macOS (libghostty's default
         // option-as-alt=false); other platforms prefix an unconsumed Alt.
         const ALT_B: &[u8] = if cfg!(target_os = "macos") { b"b" } else { b"\x1bb" };
         const KITTY_ALT_B: &[u8] = if cfg!(target_os = "macos") { b"b" } else { b"\x1b[98;3u" };

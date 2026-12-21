@@ -4,7 +4,7 @@
 // window menu.
 
 import { div } from "gpui-kit";
-import { panes, props, run, home } from "swarmux";
+import { panes, props, run, home } from "teratron";
 import { C, unit, root, titleBar, programIcon, icon, dosPath, openMenu } from "./kit.js";
 
 export function paneTitle(p) {

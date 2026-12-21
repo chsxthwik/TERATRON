@@ -1,5 +1,5 @@
-//! The app's own updates. An installed app (Linux: `~/.local/share/swarmux`,
-//! macOS: `SWARMUX.app`) checks `chsxthwik.github.io/SWARMUX/app/latest.json` a little
+//! The app's own updates. An installed app (Linux: `~/.local/share/teratron`,
+//! macOS: `TERATRON.app`) checks `chsxthwik.github.io/TERATRON/app/latest.json` a little
 //! after it opens and every hour, downloads a newer build for this
 //! machine, checks its sha256 and unpacks it next to itself (`<install>.new`).
 //! The frame then shows "Restart"; the swap happens on restart or the next
@@ -7,8 +7,8 @@
 //! after a swap runs `hc update` for the core.
 //!
 //! A build from source never updates: only `scripts/package` (the release
-//! builds) sets `SWARMUX_RELEASE`. `scripts/install-macos` makes a
-//! SWARMUX.app too, so the install's shape alone can't tell.
+//! builds) sets `TERATRON_RELEASE`. `scripts/install-macos` makes a
+//! TERATRON.app too, so the install's shape alone can't tell.
 //!
 //! The core is checked on the same clock (`core/latest.json`): a newer core
 //! of the same generation is offered (also applied after an app update), unless
@@ -35,23 +35,23 @@ fn find_root() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
     let dir = exe.parent()?;
     if cfg!(target_os = "macos") {
-        // SWARMUX.app/Contents/MacOS/SWARMUX
+        // TERATRON.app/Contents/MacOS/TERATRON
         let bundle = dir.parent()?.parent()?;
         (bundle.extension()? == "app").then(|| bundle.to_path_buf())
     } else {
         // The release folder holds the binary and its icon; cargo's target/ doesn't.
-        dir.join("swarmux.svg").is_file().then(|| dir.to_path_buf())
+        dir.join("teratron.svg").is_file().then(|| dir.to_path_buf())
     }
 }
 
 /// The folder or bundle name inside a release tarball.
-const PACKED: &str = if cfg!(target_os = "macos") { "SWARMUX.app" } else { "swarmux" };
+const PACKED: &str = if cfg!(target_os = "macos") { "TERATRON.app" } else { "teratron" };
 
 fn beside(root: &Path, suffix: &str) -> PathBuf {
     let mut name = root.file_name().unwrap_or_default().to_os_string();
     name.push(suffix);
     // macOS: Spotlight skips a folder ending in `.noindex`, so a staged
-    // `SWARMUX.app.new` never shows up in search under that name.
+    // `TERATRON.app.new` never shows up in search under that name.
     if cfg!(target_os = "macos") {
         name.push(".noindex");
     }
@@ -70,7 +70,7 @@ fn target() -> String {
 }
 
 fn releases() -> String {
-    std::env::var("SWARMUX_RELEASES_URL").unwrap_or_else(|_| "https://chsxthwik.github.io/SWARMUX".into())
+    std::env::var("TERATRON_RELEASES_URL").unwrap_or_else(|_| "https://chsxthwik.github.io/TERATRON".into())
 }
 
 /// The version downloaded and waiting for a restart.
@@ -120,12 +120,12 @@ pub fn set_core(version: Option<String>, managed: Option<String>) {
 }
 
 fn checks_app() -> Option<PathBuf> {
-    root().filter(|_| option_env!("SWARMUX_RELEASE").is_some() || std::env::var_os("SWARMUX_RELEASES_URL").is_some())
+    root().filter(|_| option_env!("TERATRON_RELEASE").is_some() || std::env::var_os("TERATRON_RELEASES_URL").is_some())
 }
 
 /// A release build checks the core; a source build only when pointed at a test release server.
 fn checks_core() -> bool {
-    option_env!("SWARMUX_RELEASE").is_some() || std::env::var_os("SWARMUX_RELEASES_URL").is_some()
+    option_env!("TERATRON_RELEASE").is_some() || std::env::var_os("TERATRON_RELEASES_URL").is_some()
 }
 
 /// For the settings screen: both programs, what's waiting, when we last looked.
@@ -288,7 +288,7 @@ fn check_from(root: &Path, releases: &str) -> Result<Option<String>, String> {
     let (Some(url), Some(sha)) = (entry["url"].as_str(), entry["sha256"].as_str()) else {
         return Ok(None);
     };
-    tracing::info!("downloading SWARMUX {version}");
+    tracing::info!("downloading TERATRON {version}");
     let work = beside(root, ".download");
     let _ = std::fs::remove_dir_all(&work);
     std::fs::create_dir_all(&work).map_err(|e| format!("{}: {e}", work.display()))?;
@@ -383,20 +383,20 @@ fn run(cmd: &mut Command) -> Result<(), String> {
 
 fn exe_in(app: &Path) -> PathBuf {
     if cfg!(target_os = "macos") {
-        app.join("Contents/MacOS/SWARMUX")
+        app.join("Contents/MacOS/TERATRON")
     } else {
-        app.join(format!("swarmux{}", std::env::consts::EXE_SUFFIX))
+        app.join(format!("teratron{}", std::env::consts::EXE_SUFFIX))
     }
 }
 
-/// What `swarmux --version` says in this folder or bundle (`0.2.0`).
+/// What `teratron --version` says in this folder or bundle (`0.2.0`).
 fn version_of(app: &Path) -> Option<String> {
     let out = crate::spawn::command(exe_in(app)).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout);
     if !out.status.success() {
         return None;
     }
-    text.trim().strip_prefix("swarmux ").map(str::to_owned)
+    text.trim().strip_prefix("teratron ").map(str::to_owned)
 }
 
 /// `a` is a later version than `b` (semver; `0.2.0-rc.1` comes before `0.2.0`).
@@ -459,11 +459,11 @@ pub fn leave_install_folder() {
 /// Recover a staged hotfix even when the previous window never quit cleanly.
 /// The inherited expected version allows only one automatic relaunch.
 pub fn apply_on_startup() -> bool {
-    let expected = std::env::var("SWARMUX_UPDATE_EXPECTED").ok();
+    let expected = std::env::var("TERATRON_UPDATE_EXPECTED").ok();
     if let Some(expected) = &expected {
         // SAFETY: startup runs before any app threads. Do not leak the guard
         // into the core's environment and every terminal it later starts.
-        unsafe { std::env::remove_var("SWARMUX_UPDATE_EXPECTED") };
+        unsafe { std::env::remove_var("TERATRON_UPDATE_EXPECTED") };
         if expected != env!("CARGO_PKG_VERSION") {
             tracing::warn!("update: relaunched as {}, expected {expected}; not retrying", env!("CARGO_PKG_VERSION"));
         }
@@ -524,7 +524,7 @@ fn relaunch_expected(expected: Option<&str>) -> bool {
     let script = format!("Wait-Process -Id {} -ErrorAction SilentlyContinue; Start-Process '{exe}'", std::process::id());
     let mut command = crate::spawn::command("powershell");
     if let Some(expected) = expected {
-        command.env("SWARMUX_UPDATE_EXPECTED", expected);
+        command.env("TERATRON_UPDATE_EXPECTED", expected);
     }
     let spawned = command
         .args(["-NoProfile", "-NonInteractive", "-Command", &script])
@@ -547,16 +547,16 @@ fn relaunch_expected(expected: Option<&str>) -> bool {
     let Some(root) = root() else { return false };
     // LaunchServices need not preserve the startup guard or an isolated home.
     let open = if cfg!(target_os = "macos") {
-        if expected.is_some() { "exec \"$1/Contents/MacOS/SWARMUX\"" } else { "open \"$1\"" }
+        if expected.is_some() { "exec \"$1/Contents/MacOS/TERATRON\"" } else { "open \"$1\"" }
     } else {
-        "exec \"$1/swarmux\""
+        "exec \"$1/teratron\""
     };
     let script = format!("while kill -0 \"$0\" 2>/dev/null; do sleep 0.1; done; {open}");
     let spawned = {
         use std::os::unix::process::CommandExt;
         let mut command = Command::new("sh");
         if let Some(expected) = expected {
-            command.env("SWARMUX_UPDATE_EXPECTED", expected);
+            command.env("TERATRON_UPDATE_EXPECTED", expected);
         }
         command
             .arg("-c")
@@ -608,12 +608,12 @@ pub fn after_update(connected: std::sync::Arc<crate::hc::Core>) {
                 if let Some(root) = root() {
                     let _ = std::fs::remove_dir_all(beside(&root, ".old"));
                 }
-                tracing::info!("swarmux-core is {now}");
+                tracing::info!("teratron-core is {now}");
                 core.version = Some(now.trim_start_matches("hc ").to_owned());
                 core.error = None;
             }
             Err(e) => {
-                tracing::warn!("swarmux-core update: {e}");
+                tracing::warn!("teratron-core update: {e}");
                 core.error = Some(e);
             }
         }
@@ -641,21 +641,21 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn managed_cores_report_new_releases_without_running_updates() {
-        const CHILD: &str = "SWARMUX_TEST_MANAGED_CORE_UPDATE";
+        const CHILD: &str = "TERATRON_TEST_MANAGED_CORE_UPDATE";
         if std::env::var_os(CHILD).is_none() {
-            let root = std::env::temp_dir().join(format!("swarmux-managed-release-{}", std::process::id()));
+            let root = std::env::temp_dir().join(format!("teratron-managed-release-{}", std::process::id()));
             std::fs::create_dir_all(root.join("core")).unwrap();
             std::fs::write(root.join("core/latest.json"), r#"{"version":"0.1.20","generation":1}"#).unwrap();
             let output = Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "update::tests::managed_cores_report_new_releases_without_running_updates", "--nocapture"])
                 .env(CHILD, "1")
-                .env("SWARMUX_RELEASES_URL", format!("file://{}", root.display()))
+                .env("TERATRON_RELEASES_URL", format!("file://{}", root.display()))
                 .output().unwrap();
             std::fs::remove_dir_all(root).unwrap();
             assert!(output.status.success(), "{}\n{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
             return;
         }
-        crate::core_bin::use_core(PathBuf::from("/nonexistent/swarmux-core"));
+        crate::core_bin::use_core(PathBuf::from("/nonexistent/teratron-core"));
         for manager in ["nix", "homebrew", "mise", "system package manager"] {
             CORE.lock().unwrap().error = Some("an earlier update failed".into());
             set_core(Some("0.1.18".into()), Some(manager.into()));
@@ -699,7 +699,7 @@ mod tests {
                 }
             }
         });
-        let home = std::env::temp_dir().join(format!("swarmux-offline-check-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("teratron-offline-check-{}", std::process::id()));
         let mut checked = checked_at(true, 100);
         assert_eq!(checked, Some(100));
         let failed = check_from(&home, &url);
@@ -728,13 +728,13 @@ mod tests {
     #[test]
     fn stages_need_a_receipt_and_a_matching_executable() {
         use std::os::unix::fs::PermissionsExt;
-        let work = std::env::temp_dir().join(format!("swarmux-update-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("teratron-update-{}", std::process::id()));
         let root = work.join(PACKED);
         let staged = beside(&root, ".new");
         let receipt = beside(&root, ".new.json");
         let exe = exe_in(&staged);
         std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
-        std::fs::write(&exe, "#!/bin/sh\necho swarmux 0.1.8\n").unwrap();
+        std::fs::write(&exe, "#!/bin/sh\necho teratron 0.1.8\n").unwrap();
         std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
         assert_eq!(staged_version(&root), None);
         assert!(staged.is_dir()); // Legacy stages are left for the checker.
@@ -756,7 +756,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn failed_swap_keeps_the_download_and_reports_the_os_error() {
-        let work = std::env::temp_dir().join(format!("swarmux-update-blocked-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("teratron-update-blocked-{}", std::process::id()));
         let root = work.join(PACKED);
         let staged = beside(&root, ".new");
         let receipt = beside(&root, ".new.json");
@@ -777,7 +777,7 @@ mod tests {
 
     #[test]
     fn failed_install_restores_the_previous_version() {
-        let work = std::env::temp_dir().join(format!("swarmux-update-rollback-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("teratron-update-rollback-{}", std::process::id()));
         let root = work.join(PACKED);
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join("previous"), "keep me").unwrap();
@@ -806,7 +806,7 @@ mod tests {
     #[test]
     fn unknown_signature_does_not_modify_the_bundle() {
         use std::os::unix::process::ExitStatusExt;
-        let work = std::env::temp_dir().join(format!("swarmux-unknown-signature-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("teratron-unknown-signature-{}", std::process::id()));
         let plist = work.join("Contents/Info.plist");
         std::fs::create_dir_all(plist.parent().unwrap()).unwrap();
         std::fs::write(&plist, "unchanged plist").unwrap();
@@ -827,7 +827,7 @@ mod tests {
     fn macos_unpack_preserves_release_signature_and_prepares_dev_builds() {
         let version = env!("CARGO_PKG_VERSION");
         let manifest: serde_json::Value = serde_json::from_str(&curl_text(&format!("{}/app/{version}/manifest.json", releases())).unwrap()).unwrap();
-        let work = std::env::temp_dir().join(format!("swarmux-signature-test-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("teratron-signature-test-{}", std::process::id()));
         let signed = work.join("signed");
         let reference = work.join("reference");
         std::fs::create_dir_all(&signed).unwrap();
@@ -838,7 +838,7 @@ mod tests {
         assert_eq!(release_signature(signature.status.success(), &String::from_utf8_lossy(&signature.stderr)), Ok(true));
         run(Command::new("/usr/bin/codesign").args(["--verify", "--deep", "--strict"]).arg(&app)).unwrap();
         run(Command::new("tar").arg("-xzf").arg(signed.join("app.tar.gz")).arg("-C").arg(&reference)).unwrap();
-        for file in ["Contents/Info.plist", "Contents/MacOS/SWARMUX", "Contents/_CodeSignature/CodeResources"] {
+        for file in ["Contents/Info.plist", "Contents/MacOS/TERATRON", "Contents/_CodeSignature/CodeResources"] {
             assert_eq!(std::fs::read(app.join(file)).unwrap(), std::fs::read(reference.join(PACKED).join(file)).unwrap(), "{file} was modified");
         }
         for kind in ["adhoc", "unsigned"] {

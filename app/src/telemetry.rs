@@ -1,4 +1,4 @@
-//! SWARMUX collects and sends no usage data. This module keeps the calls the
+//! TERATRON collects and sends no usage data. This module keeps the calls the
 //! window makes (`observe`, `command`, `count`...) so they compile to nothing.
 
 use serde_json::{Value, json};

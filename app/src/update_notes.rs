@@ -156,13 +156,13 @@ fn all() -> Vec<Note> {
 }
 
 fn media_path(url: &str) -> std::path::PathBuf {
-    let preview = std::env::var_os("SWARMUX_NOTES_MEDIA_DIR").is_some()
+    let preview = std::env::var_os("TERATRON_NOTES_MEDIA_DIR").is_some()
         && local_media_path(url, std::path::Path::new("")).is_some();
     path(if preview { "update-notes-preview" } else { "update-notes-media" }).join(crate::update::sha256(url.as_bytes()))
 }
 
 fn local_media_path(url: &str, dir: &std::path::Path) -> Option<std::path::PathBuf> {
-    let key = url.strip_prefix("https://chsxthwik.github.io/SWARMUX/media/")?;
+    let key = url.strip_prefix("https://chsxthwik.github.io/TERATRON/media/")?;
     let parts: Vec<_> = key.split('/').collect();
     if parts.len() != 2 || parts.iter().any(|p| p.is_empty() || *p == "." || *p == ".." || !p.bytes().all(|b| b.is_ascii_alphanumeric() || b".-_".contains(&b))) {
         return None;
@@ -171,7 +171,7 @@ fn local_media_path(url: &str, dir: &std::path::Path) -> Option<std::path::PathB
 }
 
 fn preview_media(url: &str) -> bool {
-    let Some(dir) = std::env::var_os("SWARMUX_NOTES_MEDIA_DIR") else { return false };
+    let Some(dir) = std::env::var_os("TERATRON_NOTES_MEDIA_DIR") else { return false };
     let Some(local) = local_media_path(url, std::path::Path::new(&dir)) else { return false };
     let file = media_path(url);
     let _ = std::fs::create_dir_all(path("update-notes-preview"));
@@ -267,7 +267,7 @@ pub fn presented(versions: &[String]) {
 mod tests {
     use super::*;
     fn fixture() -> Vec<Note> {
-        parse("## [1.8.0] - 2026-10-23\n<!-- spotlight -->\n- New thing\n![demo](https://chsxthwik.github.io/SWARMUX/demo.png)\n## [1.7.0] - 2026-10-22\n- Another thing\n## [1.5.0] - 2026-10-20\n- Old thing\n")
+        parse("## [1.8.0] - 2026-10-23\n<!-- spotlight -->\n- New thing\n![demo](https://chsxthwik.github.io/TERATRON/demo.png)\n## [1.7.0] - 2026-10-22\n- Another thing\n## [1.5.0] - 2026-10-20\n- Old thing\n")
     }
     fn from(version: Option<&str>, running: &str, fresh: bool) -> Launch {
         Launch::new(Record { last_run: version.map(str::to_owned), ..Record::default() }, running, fresh)
@@ -353,14 +353,14 @@ mod tests {
     #[test]
     fn local_media_is_limited_to_canonical_media_urls() {
         let dir = std::path::Path::new("/var/tmp/media");
-        assert_eq!(local_media_path("https://chsxthwik.github.io/SWARMUX/media/0.1.4/peek.webp", dir), Some(dir.join("0.1.4/peek.webp")));
-        for url in ["https://example.com/0.1.4/peek.webp", "https://chsxthwik.github.io/SWARMUX/media/../peek.webp", "https://chsxthwik.github.io/SWARMUX/media/0.1.4/a/b.webp", "https://chsxthwik.github.io/SWARMUX/media/0.1.4/%2e%2e", "https://chsxthwik.github.io/SWARMUX/media/0.1.4/a.webp?query"] {
+        assert_eq!(local_media_path("https://chsxthwik.github.io/TERATRON/media/0.1.4/peek.webp", dir), Some(dir.join("0.1.4/peek.webp")));
+        for url in ["https://example.com/0.1.4/peek.webp", "https://chsxthwik.github.io/TERATRON/media/../peek.webp", "https://chsxthwik.github.io/TERATRON/media/0.1.4/a/b.webp", "https://chsxthwik.github.io/TERATRON/media/0.1.4/%2e%2e", "https://chsxthwik.github.io/TERATRON/media/0.1.4/a.webp?query"] {
             assert!(local_media_path(url, dir).is_none());
         }
     }
     #[test]
     fn cached_media_reads_dimensions_from_extensionless_files() {
-        let root = crate::test_tmp().join(format!("swarmux-media-test-{}", std::process::id()));
+        let root = crate::test_tmp().join(format!("teratron-media-test-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let file = root.join("hashed-image");
         image::RgbaImage::new(12, 7).save_with_format(&file, image::ImageFormat::Png).unwrap();
@@ -372,7 +372,7 @@ mod tests {
     }
     #[test]
     fn media_cache_reads_once_and_retries_after_download() {
-        let root = crate::test_tmp().join(format!("swarmux-media-cache-test-{}", std::process::id()));
+        let root = crate::test_tmp().join(format!("teratron-media-cache-test-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let file = root.join("hashed-image");
         let mut cache = MediaCache::default();
@@ -405,7 +405,7 @@ mod tests {
     fn curated_markdown_and_remote_media() {
         let notes = fixture();
         assert!(notes[0].spotlight);
-        assert_eq!(notes[0].items[0].media[0].path, "https://chsxthwik.github.io/SWARMUX/demo.png");
+        assert_eq!(notes[0].items[0].media[0].path, "https://chsxthwik.github.io/TERATRON/demo.png");
         assert_eq!(notes[1].items[0].detail, "Another thing");
         assert!(notes[1].items[0].headline.is_empty());
         assert!(!notes[1].items[0].fixed);

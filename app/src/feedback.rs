@@ -7,7 +7,7 @@ use std::path::PathBuf;
 pub const MAX_IMAGES: usize = 3;
 const MAX_IMAGE_BYTES: usize = 5 * 1024 * 1024;
 
-const ISSUES: &str = "https://github.com/chsxthwik/SWARMUX/issues/new";
+const ISSUES: &str = "https://github.com/chsxthwik/TERATRON/issues/new";
 
 pub fn draft(message: &str, email: &str, images: usize, from: &str, layout: &str) -> Value {
     json!({
@@ -42,7 +42,7 @@ pub fn attach(bytes: &[u8]) -> Result<String, String> {
     let (bytes, ext) = match sniff(bytes) {
         Some(ext) => (bytes.to_vec(), ext),
         None => {
-            let img = image::load_from_memory(bytes).map_err(|_| "That isn't an image SWARMUX can read.".to_owned())?;
+            let img = image::load_from_memory(bytes).map_err(|_| "That isn't an image TERATRON can read.".to_owned())?;
             let mut png = std::io::Cursor::new(Vec::new());
             img.write_to(&mut png, image::ImageFormat::Png).map_err(|_| "Couldn't convert that image.".to_owned())?;
             (png.into_inner(), "png")
@@ -173,7 +173,7 @@ mod tests {
     #[test]
     fn issue_link_is_encoded() {
         let url = issue_url(&draft("tabs vanish & more", "", 0, "person", "main"));
-        assert!(url.starts_with("https://github.com/chsxthwik/SWARMUX/issues/new?title=tabs%20vanish%20%26%20more&body="));
+        assert!(url.starts_with("https://github.com/chsxthwik/TERATRON/issues/new?title=tabs%20vanish%20%26%20more&body="));
         assert!(!url.contains(' '));
     }
 }

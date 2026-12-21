@@ -3,12 +3,12 @@
 use std::io;
 use std::path::Path;
 
-fn swarmux_bundle(exe: &Path) -> bool {
-    exe.is_absolute() && exe.ends_with("SWARMUX.app/Contents/MacOS/SWARMUX")
+fn teratron_bundle(exe: &Path) -> bool {
+    exe.is_absolute() && exe.ends_with("TERATRON.app/Contents/MacOS/TERATRON")
 }
 
 fn installed_bundle(exe: &Path) -> bool {
-    swarmux_bundle(exe)
+    teratron_bundle(exe)
         && !exe.starts_with("/Volumes")
         && !exe.components().any(|c| c.as_os_str() == "AppTranslocation" || c.as_os_str() == "target")
 }
@@ -17,7 +17,7 @@ pub(super) fn ensure(home: &Path, exe: &Path) -> io::Result<()> {
     if !installed_bundle(exe) {
         return Ok(());
     }
-    let link = home.join(".local/bin/swarmux");
+    let link = home.join(".local/bin/teratron");
     match std::fs::symlink_metadata(&link) {
         Ok(meta) if meta.file_type().is_symlink() => {
             let target = std::fs::read_link(&link)?;
@@ -25,7 +25,7 @@ pub(super) fn ensure(home: &Path, exe: &Path) -> io::Result<()> {
                 return Ok(());
             }
             let resolved = if target.is_absolute() { target } else { link.parent().unwrap().join(target) };
-            if !swarmux_bundle(&resolved) {
+            if !teratron_bundle(&resolved) {
                 return Ok(());
             }
             std::fs::remove_file(&link)?;
@@ -45,11 +45,11 @@ mod tests {
 
     #[test]
     fn repairs_only_our_cli_link() {
-        let home = std::env::temp_dir().join(format!("swarmux-cli-link-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("teratron-cli-link-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
         std::fs::create_dir_all(&home).unwrap();
-        let exe = home.join("Applications/SWARMUX.app/Contents/MacOS/SWARMUX");
-        let link = home.join(".local/bin/swarmux");
+        let exe = home.join("Applications/TERATRON.app/Contents/MacOS/TERATRON");
+        let link = home.join(".local/bin/teratron");
         ensure(&home, &exe).unwrap();
         assert_eq!(std::fs::read_link(&link).unwrap(), exe);
         // Running it again leaves the same link alone.
@@ -57,17 +57,17 @@ mod tests {
         assert_eq!(std::fs::read_link(&link).unwrap(), exe);
 
         for old in [
-            home.join("old/SWARMUX.app/Contents/MacOS/SWARMUX"),
-            "../../Applications/SWARMUX.app/Contents/MacOS/SWARMUX".into(),
-            "/Volumes/SWARMUX/SWARMUX.app/Contents/MacOS/SWARMUX".into(),
-            "/private/var/folders/AppTranslocation/old/d/SWARMUX.app/Contents/MacOS/SWARMUX".into(),
+            home.join("old/TERATRON.app/Contents/MacOS/TERATRON"),
+            "../../Applications/TERATRON.app/Contents/MacOS/TERATRON".into(),
+            "/Volumes/TERATRON/TERATRON.app/Contents/MacOS/TERATRON".into(),
+            "/private/var/folders/AppTranslocation/old/d/TERATRON.app/Contents/MacOS/TERATRON".into(),
         ] {
             std::fs::remove_file(&link).unwrap();
             symlink(old, &link).unwrap();
             ensure(&home, &exe).unwrap();
             assert_eq!(std::fs::read_link(&link).unwrap(), exe);
         }
-        let old = home.join("previous/SWARMUX.app/Contents/MacOS/SWARMUX");
+        let old = home.join("previous/TERATRON.app/Contents/MacOS/TERATRON");
         std::fs::create_dir_all(old.parent().unwrap()).unwrap();
         std::fs::write(&old, "previous executable").unwrap();
         std::fs::remove_file(&link).unwrap();
@@ -88,11 +88,11 @@ mod tests {
         std::fs::remove_file(&link).unwrap();
 
         for skipped in [
-            "/Volumes/SWARMUX/SWARMUX.app/Contents/MacOS/SWARMUX",
-            "/private/var/folders/AppTranslocation/random/d/SWARMUX.app/Contents/MacOS/SWARMUX",
-            "/work/target/debug/SWARMUX.app/Contents/MacOS/SWARMUX",
-            "/work/target/debug/swarmux",
-            "/Applications/Other.app/Contents/MacOS/SWARMUX",
+            "/Volumes/TERATRON/TERATRON.app/Contents/MacOS/TERATRON",
+            "/private/var/folders/AppTranslocation/random/d/TERATRON.app/Contents/MacOS/TERATRON",
+            "/work/target/debug/TERATRON.app/Contents/MacOS/TERATRON",
+            "/work/target/debug/teratron",
+            "/Applications/Other.app/Contents/MacOS/TERATRON",
         ] {
             ensure(&home, Path::new(skipped)).unwrap();
             assert!(link.symlink_metadata().is_err(), "{skipped}");

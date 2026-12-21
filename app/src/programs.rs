@@ -127,17 +127,17 @@ fn installed_here(shell: &str, commands: &[String]) -> Result<Vec<String>, Strin
 
 fn installed_result(commands: &[String], result: Result<(i32, String, String), String>) -> Result<Vec<String>, String> {
     let (code, out, err) = result?;
-    if code != 0 || !out.lines().any(|line| line == "swarmux-check-complete") {
+    if code != 0 || !out.lines().any(|line| line == "teratron-check-complete") {
         return Err(format!("could not check installed agents (exit {code}): {}", err.trim()));
     }
-    let found: std::collections::HashSet<&str> = out.split("swarmux-has:").skip(1).filter_map(|s| s.split_whitespace().next()).collect();
+    let found: std::collections::HashSet<&str> = out.split("teratron-has:").skip(1).filter_map(|s| s.split_whitespace().next()).collect();
     Ok(commands.iter().filter(|c| found.contains(c.as_str())).cloned().collect())
 }
 
 fn installed_powershell(commands: &[String]) -> Vec<String> {
     let list = commands.iter().map(|c| powershell_quote(c)).collect::<Vec<_>>().join(",");
     let script = format!(
-        "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); foreach($c in @({list})){{ if(Get-Command $c -ErrorAction SilentlyContinue){{ \"swarmux-has:$c\" }} }}; \"swarmux-check-complete\""
+        "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); foreach($c in @({list})){{ if(Get-Command $c -ErrorAction SilentlyContinue){{ \"teratron-has:$c\" }} }}; \"teratron-check-complete\""
     );
     vec!["-NoLogo".into(), "-Command".into(), script]
 }
@@ -149,11 +149,11 @@ fn installed_line(commands: &[String], fish: bool) -> String {
         .map(|c| {
             let word = format!("'{}'", c.replace('\'', "'\\''"));
             let unalias = if fish { String::new() } else { format!("unalias -- {word} 2>/dev/null; ") };
-            format!("{unalias}command -v {word} >/dev/null 2>&1 && printf 'swarmux-has:%s\\n' {word};")
+            format!("{unalias}command -v {word} >/dev/null 2>&1 && printf 'teratron-has:%s\\n' {word};")
         })
         .collect::<Vec<_>>()
         .join(" ");
-    format!("{checks} printf '\\nswarmux-check-complete\\n'")
+    format!("{checks} printf '\\nteratron-check-complete\\n'")
 }
 
 thread_local! {
@@ -383,7 +383,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn powershell_finds_installed_commands() {
-        let commands = ["cmd.exe".into(), "swarmux_missing_agent_440".into()];
+        let commands = ["cmd.exe".into(), "teratron_missing_agent_440".into()];
         let result = crate::mods::run_blocking("powershell.exe", &installed_powershell(&commands), None, std::time::Duration::from_secs(30));
         assert_eq!(installed_result(&commands, result).unwrap(), ["cmd.exe"]);
     }
@@ -449,7 +449,7 @@ mod tests {
     fn the_check_runs_in_the_persons_shell_and_falls_back_to_sh_only_when_it_cannot() {
         use std::os::unix::fs::PermissionsExt;
         let temp = if cfg!(target_os = "linux") { std::path::PathBuf::from("/var/tmp") } else { std::env::temp_dir() };
-        let dir = temp.join(format!("swarmux-other-shell-check-{}", std::process::id()));
+        let dir = temp.join(format!("teratron-other-shell-check-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("rc")).unwrap();
         let script = |name: &str, body: &str| {
             let path = dir.join(name);
@@ -472,9 +472,9 @@ mod tests {
     #[test]
     fn installed_check_failures_are_not_missing_agents() {
         let commands = ["claude".into()];
-        assert_eq!(installed_result(&commands, Ok((0, "\nswarmux-check-complete\n".into(), String::new()))).unwrap(), Vec::<String>::new());
+        assert_eq!(installed_result(&commands, Ok((0, "\nteratron-check-complete\n".into(), String::new()))).unwrap(), Vec::<String>::new());
         assert!(installed_result(&commands, Err("machine offline".into())).unwrap_err().contains("machine offline"));
-        for (code, output) in [(1, "swarmux-check-complete\n"), (0, ""), (0, "swarmux-has:claude\n")] {
+        for (code, output) in [(1, "teratron-check-complete\n"), (0, ""), (0, "teratron-has:claude\n")] {
             assert!(installed_result(&commands, Ok((code, output.into(), "shell failed".into()))).is_err());
         }
     }

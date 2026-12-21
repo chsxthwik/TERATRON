@@ -15,16 +15,16 @@ use gpui::*;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-const ICON: &[u8] = include_bytes!("../assets/icons/swarmux-ui-icon-clean.png");
+const ICON: &[u8] = include_bytes!("../assets/icons/teratron-ui-icon-clean.png");
 #[cfg(not(windows))]
-const APP_INSTALL: &str = "curl -fsSL https://chsxthwik.github.io/SWARMUX/app/install.sh | sh";
+const APP_INSTALL: &str = "curl -fsSL https://chsxthwik.github.io/TERATRON/app/install.sh | sh";
 #[cfg(windows)]
-const APP_INSTALL: &str = "powershell -c \"irm https://chsxthwik.github.io/SWARMUX/app/install.ps1 | iex\"";
+const APP_INSTALL: &str = "powershell -c \"irm https://chsxthwik.github.io/TERATRON/app/install.ps1 | iex\"";
 #[cfg(not(windows))]
-const CORE_INSTALL: &str = "curl -fsSL https://chsxthwik.github.io/SWARMUX/core/install.sh | sh";
+const CORE_INSTALL: &str = "curl -fsSL https://chsxthwik.github.io/TERATRON/core/install.sh | sh";
 #[cfg(windows)]
-const CORE_INSTALL: &str = "powershell -c \"irm https://chsxthwik.github.io/SWARMUX/core/install.ps1 | iex\"";
-const CORE_PLACE: &str = if cfg!(windows) { r"%LOCALAPPDATA%\Programs\swarmux-core" } else { "~/.local/bin" };
+const CORE_INSTALL: &str = "powershell -c \"irm https://chsxthwik.github.io/TERATRON/core/install.ps1 | iex\"";
+const CORE_PLACE: &str = if cfg!(windows) { r"%LOCALAPPDATA%\Programs\teratron-core" } else { "~/.local/bin" };
 
 /// What's missing before the main window can open.
 pub enum Need {
@@ -76,13 +76,13 @@ pub struct Setup {
 pub fn open(need: Need, requests: async_channel::Receiver<Request>, cx: &mut App) {
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(620.0), px(460.0)), cx))),
-        titlebar: Some(TitlebarOptions { title: Some("SWARMUX".into()), ..Default::default() }),
-        app_id: Some("swarmux".into()),
+        titlebar: Some(TitlebarOptions { title: Some("TERATRON".into()), ..Default::default() }),
+        app_id: Some("teratron".into()),
         ..Default::default()
     };
     let icon = Arc::new(Image::from_bytes(ImageFormat::Png, ICON.to_vec()));
     cx.open_window(options, |_, cx| cx.new(|_| Setup { need, state: State::Ready, requests: Some(requests), icon }))
-        .expect("cannot open the SWARMUX window");
+        .expect("cannot open the TERATRON window");
     cx.activate(true);
 }
 
@@ -134,25 +134,25 @@ impl Setup {
     }
 
     fn install(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.run("Installing swarmux-core…", || crate::core_bin::install().map(Some), window, cx);
+        self.run("Installing teratron-core…", || crate::core_bin::install().map(Some), window, cx);
     }
 
     fn update(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.run("Updating swarmux-core… your terminals keep running.", || crate::core_bin::update().map(|_| None), window, cx);
+        self.run("Updating teratron-core… your terminals keep running.", || crate::core_bin::update().map(|_| None), window, cx);
     }
 
     fn choose(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let paths = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: false, prompt: Some("Use this swarmux-core".into()) });
+        let paths = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: false, prompt: Some("Use this teratron-core".into()) });
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(paths))) = paths.await else { return };
             let Some(bin) = paths.into_iter().next() else { return };
             let _ = this.update_in(cx, |this, window, cx| {
                 if crate::core_bin::version(&bin).is_none() {
-                    this.state = State::Failed(format!("{} isn't swarmux-core (it should answer `--version` with `hc …`)", bin.display()));
+                    this.state = State::Failed(format!("{} isn't teratron-core (it should answer `--version` with `hc …`)", bin.display()));
                     cx.notify();
                     return;
                 }
-                // Remembered: next time SWARMUX looks there first.
+                // Remembered: next time TERATRON looks there first.
                 let mut person = settings::load_person().unwrap_or_default();
                 person.core = Some(bin.to_string_lossy().into_owned());
                 let _ = settings::write_person(&person);
@@ -167,29 +167,29 @@ impl Setup {
     fn words(&self) -> (String, String, String) {
         match &self.need {
             Need::Install => (
-                "SWARMUX needs swarmux-core".into(),
-                "swarmux-core runs your terminals and agents, and keeps them alive when this window closes. SWARMUX couldn't find it on this computer.".into(),
+                "TERATRON needs teratron-core".into(),
+                "teratron-core runs your terminals and agents, and keeps them alive when this window closes. TERATRON couldn't find it on this computer.".into(),
                 format!("Install it for me puts it in {CORE_PLACE} (with hc), like its own installer: {CORE_INSTALL}"),
             ),
             Need::Connect(error) => (
-                "SWARMUX can't connect to swarmux-core".into(),
+                "TERATRON can't connect to teratron-core".into(),
                 error.clone(),
                 "Once you've resolved this, try again.".into(),
             ),
             Need::Fix(Mismatch::TooOld { have, need }) => (
-                "SWARMUX needs a newer swarmux-core".into(),
-                format!("Yours is {have}; this SWARMUX needs {need} or newer. Updating keeps your terminals running."),
+                "TERATRON needs a newer teratron-core".into(),
+                format!("Yours is {have}; this TERATRON needs {need} or newer. Updating keeps your terminals running."),
                 "Or update it yourself: hc update".into(),
             ),
             Need::Fix(Mismatch::Missing(methods)) => (
-                "SWARMUX needs a newer swarmux-core".into(),
-                format!("Your swarmux-core can't do everything this SWARMUX needs ({}). Updating keeps your terminals running.", methods.join(", ")),
+                "TERATRON needs a newer teratron-core".into(),
+                format!("Your teratron-core can't do everything this TERATRON needs ({}). Updating keeps your terminals running.", methods.join(", ")),
                 "Or update it yourself: hc update".into(),
             ),
             Need::Fix(Mismatch::Newer { generation }) => (
-                "This SWARMUX is older than your swarmux-core".into(),
-                format!("Your swarmux-core speaks a newer protocol (generation {generation}) than this SWARMUX understands. Update SWARMUX; your terminals keep running."),
-                format!("Update SWARMUX: {APP_INSTALL}"),
+                "This TERATRON is older than your teratron-core".into(),
+                format!("Your teratron-core speaks a newer protocol (generation {generation}) than this TERATRON understands. Update TERATRON; your terminals keep running."),
+                format!("Update TERATRON: {APP_INSTALL}"),
             ),
         }
     }
@@ -229,7 +229,7 @@ impl Render for Setup {
             Need::Fix(_) => div()
                 .flex()
                 .gap(px(10.0))
-                .child(button("update", "Update swarmux-core", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.update(w, cx))))),
+                .child(button("update", "Update teratron-core", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.update(w, cx))))),
         };
         div()
             .size_full()

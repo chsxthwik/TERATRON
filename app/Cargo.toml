@@ -1,6 +1,6 @@
 [workspace]
-members = ["crates/ghostty-sys", "crates/swarmux-shell"]
-exclude = ["crates/swarmux-shell/rquickjs-compat", "vendor/gpui-kit", "vendor/gpui-pre", "vendor/gpui-pre-wgpu", "vendor/gpui-pre-apple", "vendor/gpui-pre-linux", "vendor/gpui-pre-macos", "vendor/gpui-pre-windows", "vendor/taffy", "vendor/quickjs-jit-runtime", "vendor/zed-xim", "vendor/xim-ctext"]
+members = ["crates/ghostty-sys", "crates/teratron-shell"]
+exclude = ["crates/teratron-shell/rquickjs-compat", "vendor/gpui-kit", "vendor/gpui-pre", "vendor/gpui-pre-wgpu", "vendor/gpui-pre-apple", "vendor/gpui-pre-linux", "vendor/gpui-pre-macos", "vendor/gpui-pre-windows", "vendor/taffy", "vendor/quickjs-jit-runtime", "vendor/zed-xim", "vendor/xim-ctext"]
 resolver = "2"
 
 [workspace.package]
@@ -9,8 +9,8 @@ license = "Apache-2.0"
 publish = false
 
 [package]
-name = "swarmux"
-version = "2.0.1"
+name = "teratron"
+version = "2.1.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -19,7 +19,7 @@ publish.workspace = true
 ghostty-sys = { path = "crates/ghostty-sys" }
 gpui = { package = "gpui-pre", version = "=0.3.8", features = ["render-to-image"] }
 gpui_platform = { package = "gpui-pre-platform", version = "=0.3.8", features = ["font-kit", "x11", "wayland", "runtime_shaders"] }
-swarmux-shell = { path = "crates/swarmux-shell" }
+teratron-shell = { path = "crates/teratron-shell" }
 gpui-base = { path = "vendor/gpui-kit/crates/base" }
 anyhow = "1"
 async-channel = "2"
@@ -45,7 +45,7 @@ harness = false
 [dev-dependencies]
 gpui_platform = { package = "gpui-pre-platform", version = "=0.3.8", features = ["test-support"] }
 gpui = { package = "gpui-pre", version = "=0.3.8", features = ["test-support"] }
-swarmux-shell = { path = "crates/swarmux-shell", features = ["render-test-support"] }
+teratron-shell = { path = "crates/teratron-shell", features = ["render-test-support"] }
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 gpui_wgpu = { package = "gpui-pre-wgpu", path = "vendor/gpui-pre-wgpu", features = ["test-support"] }
@@ -74,28 +74,28 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_Wind
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"
 
-# swarmux-shell's LLRT modules must share its quickjs-jit VM.
+# teratron-shell's LLRT modules must share its quickjs-jit VM.
 [patch.crates-io]
-# SWARMUX: production frame capture without test-support dependencies.
+# TERATRON: production frame capture without test-support dependencies.
 gpui-pre = { path = "vendor/gpui-pre" }
 gpui-pre-wgpu = { path = "vendor/gpui-pre-wgpu" }
 gpui-pre-apple = { path = "vendor/gpui-pre-apple" }
-rquickjs = { path = "crates/swarmux-shell/rquickjs-compat" }
-# Our copy: an idle window stops waking every vsync (patches marked SWARMUX:).
+rquickjs = { path = "crates/teratron-shell/rquickjs-compat" }
+# Our copy: an idle window stops waking every vsync (patches marked TERATRON:).
 gpui-pre-macos = { path = "vendor/gpui-pre-macos" }
-# Our copy: snapping a maximized window to a half kept its old size (SWARMUX:).
+# Our copy: snapping a maximized window to a half kept its old size (TERATRON:).
 gpui-pre-linux = { path = "vendor/gpui-pre-linux" }
-# SWARMUX: XIM's Latin-1/COMPOUND_TEXT must decode without panicking.
+# TERATRON: XIM's Latin-1/COMPOUND_TEXT must decode without panicking.
 zed-xim = { path = "vendor/zed-xim" }
 xim-ctext = { path = "vendor/xim-ctext" }
-# Our copy: Windows completes dead keys through native text input (SWARMUX:).
+# Our copy: Windows completes dead keys through native text input (TERATRON:).
 gpui-pre-windows = { path = "vendor/gpui-pre-windows" }
-# Our copy: a flex item's min-content was measured even when unused (SWARMUX:).
+# Our copy: a flex item's min-content was measured even when unused (TERATRON:).
 taffy = { path = "vendor/taffy" }
 
 # Our copy: the JIT copied all its call feedback on every refresh scan and
 # threw it away, ~40% of the main thread with a mod of many small
-# object-returning functions (longbridge/quickjs-jit#38, SWARMUX:).
+# object-returning functions (longbridge/quickjs-jit#38, TERATRON:).
 [patch."https://github.com/longbridge/quickjs-jit"]
 quickjs-jit-runtime = { path = "vendor/quickjs-jit-runtime" }
 
@@ -117,5 +117,5 @@ strip = "none"
 opt-level = 2
 
 # Workspace members are excluded from `"*"`; keep the mod runtime optimized in dev/sandbox builds.
-[profile.dev.package.swarmux-shell]
+[profile.dev.package.teratron-shell]
 opt-level = 2

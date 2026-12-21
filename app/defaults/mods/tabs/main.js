@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "swarmux";
+import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "teratron";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -14,7 +14,7 @@ function find(node, id) {
 // Same as the agents mod: drops a status glyph, keeps a leading bracket or quote.
 const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").replace(/^\[ [!.] \] /, "").trim();
 
-// A tab SWARMUX named (unnamed, or after its program) follows its agent's live
+// A tab TERATRON named (unnamed, or after its program) follows its agent's live
 // title, as the agents list does; a name the person gave stays.
 function label(tab, lead) {
   const prog = lead?.program?.name;

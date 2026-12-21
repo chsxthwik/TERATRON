@@ -1,5 +1,5 @@
 //! Asynchronous text files for mods. Writes reject a stale editor snapshot.
-use swarmux_shell::{HostError, HostValue};
+use teratron_shell::{HostError, HostValue};
 use std::collections::{HashMap, hash_map::Entry};
 use std::io::{Read, Write};
 use std::path::Path;
@@ -52,7 +52,7 @@ fn write(path: &Path, text: &str, expected: Option<&str>) -> Result<(), String> 
     }
     if read(path)?.as_deref() != expected {
         return Err(
-            "The file changed outside SWARMUX. Reload before saving; your draft is still here."
+            "The file changed outside TERATRON. Reload before saving; your draft is still here."
                 .into(),
         );
     }
@@ -69,7 +69,7 @@ fn write(path: &Path, text: &str, expected: Option<&str>) -> Result<(), String> 
     // Resolve symlinks so replacing the file does not replace the link itself.
     let target = crate::persist::resolve_target(path).map_err(|e| e.to_string())?;
     let temp = target.with_file_name(format!(
-        ".swarmux-write-{}",
+        ".teratron-write-{}",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn creates_updates_and_rejects_stale_text() {
         let root = crate::test_tmp().join(format!(
-            "swarmux-files-{}",
+            "teratron-files-{}",
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
@@ -165,7 +165,7 @@ mod tests {
     #[test]
     fn a_symlink_to_a_fifo_is_rejected_without_waiting_for_a_writer() {
         use std::{ffi::CString, os::unix::{ffi::OsStrExt, fs::symlink}, time::Duration};
-        let root = crate::test_tmp().join(format!("swarmux-preview-fifo-{}", std::process::id()));
+        let root = crate::test_tmp().join(format!("teratron-preview-fifo-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let fifo = root.join("pipe");
         let path = CString::new(fifo.as_os_str().as_bytes()).unwrap();

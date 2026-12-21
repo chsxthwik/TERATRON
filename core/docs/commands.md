@@ -57,7 +57,7 @@ kill, rm, wait and interrupt pick one when it's left out.
 Options: --json (default when piped; run and read print text), -V --version,
 --licenses (what hc includes, and their licenses).
 Per command: hc <command> --help
-Settings: ~/.config/swarmux-core/config.toml. notes = false: hc types nothing
+Settings: ~/.config/teratron-core/config.toml. notes = false: hc types nothing
 on its own (no notes to parent agents, no <hc> tags on messages).
 shell = ["nu"] overrides the shell for new terminals and keep recovery.
 draft_wait = 60: seconds a draft holds sends and notes after your last key;
@@ -567,7 +567,7 @@ Restart the core (e.g. after an update); programs keep running
 Usage: hc server restart [OPTIONS]
 
 Options:
-      --fresh  Take this shell's environment for new terminals; run from a terminal outside SWARMUX
+      --fresh  Take this shell's environment for new terminals; run from a terminal outside TERATRON
       --json   JSON output even in a terminal
   -h, --help   Print help
 ```
@@ -605,7 +605,7 @@ Options:
 ## hc templates
 
 ```text
-Templates you can run by name (~/.config/swarmux-core/templates)
+Templates you can run by name (~/.config/teratron-core/templates)
 
 Usage: hc templates [OPTIONS]
 
@@ -622,7 +622,7 @@ Swap this hc for another build and restart (terminals keep running)
 Usage: hc update [OPTIONS]
 
 Options:
-      --from <FILE>      A swarmux-core binary to use (default: download the latest release)
+      --from <FILE>      A teratron-core binary to use (default: download the latest release)
       --json             JSON output even in a terminal
       --version <X.Y.Z>  At least this release (`0.1.4`): nothing changes when this hc is already that or newer
       --force            Allow an older version (saved state only moves forward), or a release of another protocol generation

@@ -53,7 +53,7 @@ function harness(replies: unknown[] = [], storage = new Map<string, string>(), s
 
 test("git grouping reads refs for normal, detached, unborn and bare worktrees", async () => {
   // Git answers with real paths, and the temp folder is behind a link on macOS (/var -> /private/var).
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "swarmux-spaces-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "teratron-spaces-")));
   const git = (cwd: string, ...args: string[]) => {
     const result = Bun.spawnSync(["git", ...args], { cwd, env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_AUTHOR_NAME: "Test", GIT_AUTHOR_EMAIL: "test@example.com", GIT_COMMITTER_NAME: "Test", GIT_COMMITTER_EMAIL: "test@example.com" } });
     if (result.exitCode) throw new Error(result.stderr.toString());
@@ -583,13 +583,13 @@ test("space avatars keep complete emoji sequences", () => {
 test("space rows keep the full label and omit matching git details after an emoji", () => {
   const h = harness();
   const t = new Proxy({}, { get: () => "#000000" });
-  const g = { name: "swarmux", branch: "topic", ahead: 2, behind: 0 };
+  const g = { name: "teratron", branch: "topic", ahead: 2, behind: 0 };
   const rowLabels = (name: string, tree: string | null = null) => {
     h.labels.length = 0;
     h.view.row({ w: { id: "s1", name }, i: 0, g, tree }, t);
     return h.labels;
   };
-  expect(rowLabels("🐼 SWARMUX")).toEqual(["🐼", "🐼 SWARMUX", "topic", "↑2"]);
-  expect(rowLabels("✌🏻 topic")).toEqual(["✌🏻", "✌🏻 topic", "swarmux", "↑2"]);
+  expect(rowLabels("🐼 TERATRON")).toEqual(["🐼", "🐼 TERATRON", "topic", "↑2"]);
+  expect(rowLabels("✌🏻 topic")).toEqual(["✌🏻", "✌🏻 topic", "teratron", "↑2"]);
   expect(rowLabels("🐼 topic", "└─")).toEqual(["🐼 topic", "↑2"]);
 });

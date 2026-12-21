@@ -12,8 +12,8 @@ use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-const SENTINEL: &str = "--swarmux-check-job";
-const DIRECT: &str = "SWARMUX_CHECK_DIRECT";
+const SENTINEL: &str = "--teratron-check-job";
+const DIRECT: &str = "TERATRON_CHECK_DIRECT";
 static INTERRUPTED: AtomicI32 = AtomicI32::new(0);
 
 extern "C" fn interrupt(signal: libc::c_int) {
@@ -65,7 +65,7 @@ pub fn startup(args: &[String]) {
         let result = args.get(2).zip(args.get(3)).ok_or_else(|| io::Error::other("missing checker job directory or target"))
             .and_then(|(dir, target)| worker(Path::new(dir), target));
         if let Err(error) = result {
-            eprintln!("swarmux: checker job failed: {error}");
+            eprintln!("teratron: checker job failed: {error}");
             std::process::exit(1);
         }
         std::process::exit(0);
@@ -86,7 +86,7 @@ pub fn startup(args: &[String]) {
         Err(error) => {
             let signal = INTERRUPTED.load(Ordering::Relaxed);
             if signal != 0 { std::process::exit(128 + signal); }
-            eprintln!("swarmux: launchd checker submission failed; checking in this process (shares the caller's coalition): {error}");
+            eprintln!("teratron: launchd checker submission failed; checking in this process (shares the caller's coalition): {error}");
         }
     }
 }
@@ -283,9 +283,9 @@ impl Drop for Job {
 fn submit(args: &[String]) -> io::Result<i32> {
     let mut interrupts = Some(Interrupts::install()?);
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_err(io::Error::other)?.as_nanos();
-    let label = format!("com.quantum.swarmux.check.{}.{stamp}", std::process::id());
+    let label = format!("com.quantum.teratron.check.{}.{stamp}", std::process::id());
     let domain = format!("gui/{}", unsafe { libc::getuid() });
-    let dir = PathBuf::from(format!("/tmp/swarmux-check-{}-{stamp}", std::process::id()));
+    let dir = PathBuf::from(format!("/tmp/teratron-check-{}-{stamp}", std::process::id()));
     fs::DirBuilder::new().mode(0o700).create(&dir)?;
     let mut job = Job { dir, target: format!("{domain}/{label}"), loaded: false, handed_off: false };
     let invocation = Invocation {
@@ -357,7 +357,7 @@ fn submit(args: &[String]) -> io::Result<i32> {
         Ok(code) => Ok(code),
         Err(error) => {
             let _ = relay(&job.dir, "worker-stderr", &mut io::stderr().lock());
-            eprintln!("swarmux: isolated checker failed: {error}");
+            eprintln!("teratron: isolated checker failed: {error}");
             Ok(1)
         }
     }
@@ -414,7 +414,7 @@ mod tests {
     #[test]
     fn connection_wait_observes_a_client_and_bounds_a_missing_client() {
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let path = PathBuf::from(format!("/tmp/swarmux-connect-{stamp}"));
+        let path = PathBuf::from(format!("/tmp/teratron-connect-{stamp}"));
         let listener = UnixListener::bind(&path).unwrap();
         let start = Instant::now();
         let error = wait_for_connection(&listener, start + Duration::from_millis(30)).unwrap_err();
@@ -433,8 +433,8 @@ mod tests {
             return;
         }
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let label = format!("com.quantum.swarmux.check.test.{}.{stamp}", std::process::id());
-        let dir = crate::test_tmp().join(format!("swarmux-check-test-{stamp}"));
+        let label = format!("com.quantum.teratron.check.test.{}.{stamp}", std::process::id());
+        let dir = crate::test_tmp().join(format!("teratron-check-test-{stamp}"));
         fs::DirBuilder::new().mode(0o700).create(&dir).unwrap();
         let mut job = Job { dir, target: format!("{domain}/{label}"), loaded: false, handed_off: false };
         let path = job.dir.join("job.plist");

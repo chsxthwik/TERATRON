@@ -134,9 +134,9 @@ jobs:
       - name: Pick packages
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
-            echo "PKGS=-p swarmux -p swarmux-shell" >>"$GITHUB_ENV"
+            echo "PKGS=-p teratron -p teratron-shell" >>"$GITHUB_ENV"
           else
-            echo "PKGS=-p swarmux" >>"$GITHUB_ENV"
+            echo "PKGS=-p teratron" >>"$GITHUB_ENV"
           fi
       - name: Tests
         run: |
@@ -154,7 +154,7 @@ jobs:
           fi
           cargo test --locked $PKGS \
             --config 'profile.dev.package."*".opt-level=0' \
-            --config 'profile.dev.package.swarmux-shell.opt-level=0' \
+            --config 'profile.dev.package.teratron-shell.opt-level=0' \
             "${only[@]}" "${threads[@]}"
       - name: Check release packaging
         if: runner.os == 'Linux'

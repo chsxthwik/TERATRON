@@ -1,8 +1,8 @@
-SWARMUX
+TERATRON
 Copyright 2026 QUANTUM
 
 This product includes software derived from herdr, licensed under the
 Apache License, Version 2.0. QUANTUM modified it.
 
 Third-party components and their licenses are listed in
-app/THIRD-PARTY-NOTICES and core/crates/swarmux-core/THIRD-PARTY-NOTICES.
+app/THIRD-PARTY-NOTICES and core/crates/teratron-core/THIRD-PARTY-NOTICES.

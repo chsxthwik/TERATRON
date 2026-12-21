@@ -7657,83 +7657,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "swarmux"
-version = "2.0.1"
-dependencies = [
- "anyhow",
- "async-channel",
- "base64",
- "fancy-regex 0.19.2",
- "ghostty-sys",
- "gpui-base",
- "gpui-pre",
- "gpui-pre-linux",
- "gpui-pre-macos",
- "gpui-pre-platform",
- "gpui-pre-wgpu",
- "gpui-pre-windows",
- "image",
- "libc",
- "notify",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
- "png 0.17.16",
- "raw-window-handle",
- "regex",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "skrifa 0.44.0",
- "smallvec",
- "swarmux-shell",
- "swash",
- "tiny-skia",
- "tracing",
- "tracing-subscriber",
- "ttf-parser",
- "uds_windows",
- "windows-sys 0.61.2",
- "winresource",
-]
-
-[[package]]
-name = "swarmux-shell"
-version = "0.7.1"
-dependencies = [
- "anyhow",
- "async-channel",
- "cap-std",
- "chrono",
- "fs2",
- "gpui-base",
- "gpui-fps",
- "gpui-pre",
- "gpui-pre-platform",
- "gpui-pre-reqwest",
- "image",
- "instant",
- "libc",
- "quickjs-jit",
- "quickjs-jit-runtime",
- "quickjs-jit-stdlib",
- "schemars",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "smallvec",
- "smol",
- "syntect",
- "tempfile",
- "tracing",
- "tungstenite",
- "usvg",
- "wait-timeout",
- "windows 0.58.0",
-]
-
-[[package]]
 name = "swash"
 version = "0.2.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7929,6 +7852,83 @@ dependencies = [
  "futf",
  "mac",
  "utf-8",
+]
+
+[[package]]
+name = "teratron"
+version = "2.1.0"
+dependencies = [
+ "anyhow",
+ "async-channel",
+ "base64",
+ "fancy-regex 0.19.2",
+ "ghostty-sys",
+ "gpui-base",
+ "gpui-pre",
+ "gpui-pre-linux",
+ "gpui-pre-macos",
+ "gpui-pre-platform",
+ "gpui-pre-wgpu",
+ "gpui-pre-windows",
+ "image",
+ "libc",
+ "notify",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "png 0.17.16",
+ "raw-window-handle",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "skrifa 0.44.0",
+ "smallvec",
+ "swash",
+ "teratron-shell",
+ "tiny-skia",
+ "tracing",
+ "tracing-subscriber",
+ "ttf-parser",
+ "uds_windows",
+ "windows-sys 0.61.2",
+ "winresource",
+]
+
+[[package]]
+name = "teratron-shell"
+version = "0.7.1"
+dependencies = [
+ "anyhow",
+ "async-channel",
+ "cap-std",
+ "chrono",
+ "fs2",
+ "gpui-base",
+ "gpui-fps",
+ "gpui-pre",
+ "gpui-pre-platform",
+ "gpui-pre-reqwest",
+ "image",
+ "instant",
+ "libc",
+ "quickjs-jit",
+ "quickjs-jit-runtime",
+ "quickjs-jit-stdlib",
+ "schemars",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "smallvec",
+ "smol",
+ "syntect",
+ "tempfile",
+ "tracing",
+ "tungstenite",
+ "usvg",
+ "wait-timeout",
+ "windows 0.58.0",
 ]
 
 [[package]]

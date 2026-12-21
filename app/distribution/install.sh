@@ -1,21 +1,21 @@
 #!/bin/sh
-# Installs the SWARMUX app, and swarmux-core if there's none yet:
+# Installs the TERATRON app, and teratron-core if there's none yet:
 #
-#   curl -fsSL https://chsxthwik.github.io/SWARMUX/app/install.sh | sh
+#   curl -fsSL https://chsxthwik.github.io/TERATRON/app/install.sh | sh
 #
-# Linux: the app into ~/.local/share/swarmux, `swarmux` in ~/.local/bin,
-# a launcher entry and icon. macOS: SWARMUX.app into ~/Applications, keeping
+# Linux: the app into ~/.local/share/teratron, `teratron` in ~/.local/bin,
+# a launcher entry and icon. macOS: TERATRON.app into ~/Applications, keeping
 # its release signature intact (ad hoc for unsigned/dev builds). The core, with its
-# own installer, into ~/.local/bin/swarmux-core (and `hc`) only if none is
+# own installer, into ~/.local/bin/teratron-core (and `hc`) only if none is
 # there yet; the app
 # keeps it current after that. Running it again updates the app.
 set -eu
 
-releases=${SWARMUX_RELEASES_URL:-https://chsxthwik.github.io/SWARMUX}
+releases=${TERATRON_RELEASES_URL:-https://chsxthwik.github.io/TERATRON}
 bin="$HOME/.local/bin"
 
 say() { printf '%s\n' "$*"; }
-fail() { say "swarmux: $*" >&2; exit 1; }
+fail() { say "teratron: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || fail "needs $1"; }
 need curl
 need tar
@@ -37,7 +37,7 @@ if [ "$os" = macos ] && [ "$arch" = x86_64 ]; then
      [ "$(sysctl -n sysctl.proc_translated 2>/dev/null || true)" = 1 ]; then
     arch=aarch64
   else
-    fail "Intel Macs aren't supported; build from source: https://github.com/chsxthwik/SWARMUX#build-from-source"
+    fail "Intel Macs aren't supported; build from source: https://github.com/chsxthwik/TERATRON#build-from-source"
   fi
 fi
 target="$os-$arch"
@@ -63,7 +63,7 @@ version=$(tr -d '\n ' < "$tmp/latest.json" | sed -n 's/^{"version":"\([^"]*\)".*
 # use are marked: one with a query or fragment (a mirror's signed URL) is
 # fetched exactly as the manifest gives it.
 src=install
-for have in "${XDG_DATA_HOME:-$HOME/.local/share}/swarmux" "$HOME/Applications/SWARMUX.app" /Applications/SWARMUX.app; do
+for have in "${XDG_DATA_HOME:-$HOME/.local/share}/teratron" "$HOME/Applications/TERATRON.app" /Applications/TERATRON.app; do
   if [ -e "$have" ]; then src=reinstall; fi
 done
 case $url in
@@ -72,7 +72,7 @@ case $url in
   *) download=$url ;;
 esac
 
-say "Installing SWARMUX ${version:-} for $target..."
+say "Installing TERATRON ${version:-} for $target..."
 curl -fsSL "$download" -o "$tmp/app.tar.gz" || fail "download failed"
 [ "$(sha256 "$tmp/app.tar.gz")" = "$want" ] || fail "download is damaged (checksum mismatch); try again"
 tar -xzf "$tmp/app.tar.gz" -C "$tmp"
@@ -80,25 +80,25 @@ mkdir -p "$bin"
 
 if [ "$os" = linux ]; then
   data=${XDG_DATA_HOME:-$HOME/.local/share}
-  home="$data/swarmux"
+  home="$data/teratron"
   mkdir -p "$data"
   rm -rf "$home.new"
-  mv "$tmp/swarmux" "$home.new"
+  mv "$tmp/teratron" "$home.new"
   rm -rf "$home"
   mv "$home.new" "$home"
-  ln -sfn "$home/swarmux" "$bin/swarmux"
+  ln -sfn "$home/teratron" "$bin/teratron"
   mkdir -p "$data/applications" "$data/icons/hicolor/scalable/apps"
-  cp "$home/swarmux.svg" "$data/icons/hicolor/scalable/apps/swarmux.svg"
-  cat > "$data/applications/swarmux.desktop" <<EOF
+  cp "$home/teratron.svg" "$data/icons/hicolor/scalable/apps/teratron.svg"
+  cat > "$data/applications/teratron.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=SWARMUX
+Name=TERATRON
 Comment=Terminals and coding agents that keep running
-Exec=$bin/swarmux
-Icon=swarmux
+Exec=$bin/teratron
+Icon=teratron
 Terminal=false
 Categories=Development;
-StartupWMClass=swarmux
+StartupWMClass=teratron
 EOF
   command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$data/applications" 2>/dev/null || true
   [ -f "$data/icons/hicolor/icon-theme.cache" ] && gtk-update-icon-cache -f -t "$data/icons/hicolor" >/dev/null 2>&1 || true
@@ -108,14 +108,14 @@ EOF
     dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0 2>/dev/null || true
 else
   apps="$HOME/Applications"
-  app="$apps/SWARMUX.app"
+  app="$apps/TERATRON.app"
   mkdir -p "$apps"
   # Prepared in the temp folder, so Spotlight never indexes a half-made
   # bundle under a temporary name in Applications.
   # Never change a certificate-signed bundle: macOS permissions follow its
   # signing identity. Only unsigned/ad-hoc development builds need this PATH.
   signed=false
-  if signature=$(/usr/bin/codesign -dvv "$tmp/SWARMUX.app" 2>&1); then
+  if signature=$(/usr/bin/codesign -dvv "$tmp/TERATRON.app" 2>&1); then
     if printf '%s\n' "$signature" | grep -q '^Authority=Developer ID Application:'; then
       signed=true
     elif ! printf '%s\n' "$signature" | grep -qx 'Signature=adhoc'; then
@@ -125,25 +125,25 @@ else
     fail "cannot determine app signature: $signature"
   fi
   if [ "$signed" = true ]; then
-    /usr/bin/codesign --verify --deep --strict "$tmp/SWARMUX.app" || fail "invalid app signature"
+    /usr/bin/codesign --verify --deep --strict "$tmp/TERATRON.app" || fail "invalid app signature"
   else
-    /usr/libexec/PlistBuddy -c "Add :LSEnvironment:PATH string $bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" "$tmp/SWARMUX.app/Contents/Info.plist"
-    /usr/bin/codesign --force --sign - "$tmp/SWARMUX.app" >/dev/null 2>&1
+    /usr/libexec/PlistBuddy -c "Add :LSEnvironment:PATH string $bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" "$tmp/TERATRON.app/Contents/Info.plist"
+    /usr/bin/codesign --force --sign - "$tmp/TERATRON.app" >/dev/null 2>&1
   fi
   rm -rf "$app"
-  mv "$tmp/SWARMUX.app" "$app"
-  ln -sfn "$app/Contents/MacOS/SWARMUX" "$bin/swarmux"
+  mv "$tmp/TERATRON.app" "$app"
+  ln -sfn "$app/Contents/MacOS/TERATRON" "$bin/teratron"
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app" 2>/dev/null || true
 fi
 
 # The core: installed only if there's none yet. One that's already there
 # (yours, or from a package manager) is left alone; the app updates it.
-if [ ! -e "$bin/swarmux-core" ] && ! command -v swarmux-core >/dev/null 2>&1; then
-  curl -fsSL "$releases/core/install.sh" | HC_INSTALL_DIR="$bin" SWARMUX_RELEASES_URL="$releases" sh || say "swarmux-core didn't install; SWARMUX will offer it when it opens."
+if [ ! -e "$bin/teratron-core" ] && ! command -v teratron-core >/dev/null 2>&1; then
+  curl -fsSL "$releases/core/install.sh" | HC_INSTALL_DIR="$bin" TERATRON_RELEASES_URL="$releases" sh || say "teratron-core didn't install; TERATRON will offer it when it opens."
 fi
 
-say "SWARMUX is installed. Open it from your apps, or run: swarmux"
+say "TERATRON is installed. Open it from your apps, or run: teratron"
 case ":$PATH:" in
   *":$bin:"*) ;;
-  *) say "Add $bin to your PATH to use swarmux and hc from a terminal." ;;
+  *) say "Add $bin to your PATH to use teratron and hc from a terminal." ;;
 esac

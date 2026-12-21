@@ -2,8 +2,8 @@
 # Linux UI regression: paste/copy follow a peek's keyboard focus, not its source pane.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export SWARMUX_SANDBOX="peek-paste-test-$$"
-root="/var/tmp/swarmux-$SWARMUX_SANDBOX"
+export TERATRON_SANDBOX="peek-paste-test-$$"
+root="/var/tmp/teratron-$TERATRON_SANDBOX"
 sandbox() { scripts/sandbox "$@"; }
 trap 'sandbox down' EXIT
 sandbox up
@@ -67,11 +67,11 @@ sandbox key C Control_L Shift_L
 [[ $(xsel --clipboard --output) == READY ]]
 sandbox do terminal.right_click '{"to":"program"}'
 for _ in {1..100}; do
-  if [[ $(sandbox hc get "$child" | jq -r '.labels["swarmux.right-click"]') == program ]]; then break; fi
+  if [[ $(sandbox hc get "$child" | jq -r '.labels["teratron.right-click"]') == program ]]; then break; fi
   sleep 0.1
 done
-[[ $(sandbox hc get "$child" | jq -r '.labels["swarmux.right-click"]') == program ]]
-[[ $(sandbox hc get "$parent" | jq -r '.labels["swarmux.right-click"]') == null ]]
+[[ $(sandbox hc get "$child" | jq -r '.labels["teratron.right-click"]') == program ]]
+[[ $(sandbox hc get "$parent" | jq -r '.labels["teratron.right-click"]') == null ]]
 if sandbox hc read "$parent" --lines 30 | grep -Eq 'SENTINEL|PASTE:|CTRL_V'; then
   echo 'input leaked into the parent terminal' >&2
   exit 1

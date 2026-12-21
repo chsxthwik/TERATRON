@@ -8,14 +8,14 @@ nice -n 10 cargo build --release
 bin="${HC_INSTALL_DIR:-$HOME/.local/bin}"
 mkdir -p "$bin"
 if [ "$(uname -s)" = Darwin ]; then
-  app="target/release/SWARMUX Core.app"
+  app="target/release/TERATRON Core.app"
   rm -rf "$app"
-  sh scripts/mac-bundle target/release/swarmux-core "$app"
+  sh scripts/mac-bundle target/release/teratron-core "$app"
   bash scripts/mac-sign "$app"
-  "$app/Contents/MacOS/swarmux-core" --hc-install-bundle "$app/Contents/MacOS/swarmux-core" "$bin/swarmux-core"
+  "$app/Contents/MacOS/teratron-core" --hc-install-bundle "$app/Contents/MacOS/teratron-core" "$bin/teratron-core"
 else
-  install -m 755 target/release/swarmux-core "$bin/swarmux-core.new"
-  mv -f "$bin/swarmux-core.new" "$bin/swarmux-core"
+  install -m 755 target/release/teratron-core "$bin/teratron-core.new"
+  mv -f "$bin/teratron-core.new" "$bin/teratron-core"
 fi
-[ -e "$bin/hc" ] || [ -L "$bin/hc" ] || ln -s swarmux-core "$bin/hc"
-sh scripts/restart-core.sh "$bin/swarmux-core"
+[ -e "$bin/hc" ] || [ -L "$bin/hc" ] || ln -s teratron-core "$bin/hc"
+sh scripts/restart-core.sh "$bin/teratron-core"

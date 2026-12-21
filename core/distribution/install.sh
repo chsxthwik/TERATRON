@@ -1,16 +1,16 @@
 #!/bin/sh
-# Installs swarmux-core (hc), or updates it:
+# Installs teratron-core (hc), or updates it:
 #
-#   curl -fsSL https://chsxthwik.github.io/SWARMUX/core/install.sh | sh
+#   curl -fsSL https://chsxthwik.github.io/TERATRON/core/install.sh | sh
 #
-# Into ~/.local/bin/swarmux-core, with `hc` beside it only if no `hc` exists
+# Into ~/.local/bin/teratron-core, with `hc` beside it only if no `hc` exists
 # (some window managers ship one). An hc that is already there is swapped
 # the planned way (hc update --from): running terminals keep running. One
 # from a package manager is left to it. HC_VERSION=0.2.0 picks a version;
-# SWARMUX_RELEASES_URL points elsewhere (tests).
+# TERATRON_RELEASES_URL points elsewhere (tests).
 set -eu
 
-releases=${SWARMUX_RELEASES_URL:-https://chsxthwik.github.io/SWARMUX}
+releases=${TERATRON_RELEASES_URL:-https://chsxthwik.github.io/TERATRON}
 bin=${HC_INSTALL_DIR:-$HOME/.local/bin}
 
 say() { printf '%s\n' "$*"; }
@@ -37,7 +37,7 @@ sha256() {
 }
 
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp" "$bin/swarmux-core.staged"' EXIT
+trap 'rm -rf "$tmp" "$bin/teratron-core.staged"' EXIT
 
 manifest="$releases/core/latest.json"
 [ -n "${HC_VERSION:-}" ] && manifest="$releases/core/$HC_VERSION/manifest.json"
@@ -55,7 +55,7 @@ version=$(printf '%s' "$flat" | sed -n 's/^{"version":"\([^"]*\)".*/\1/p')
 # use are marked: one with a query or fragment (a mirror's signed URL) is
 # fetched exactly as the manifest gives it.
 src=install
-if [ -x "$bin/swarmux-core" ]; then src=update; fi
+if [ -x "$bin/teratron-core" ]; then src=update; fi
 case $url in
   *[?#]*) download=$url ;;
   "$releases"/*) download="$url?src=$src" ;;
@@ -64,17 +64,17 @@ esac
 curl -fsSL "$download" -o "$tmp/hc.tar.gz" || fail "download failed: $url"
 [ "$(sha256 "$tmp/hc.tar.gz")" = "$want" ] || fail "the download is damaged (checksum mismatch); try again"
 tar -xzf "$tmp/hc.tar.gz" -C "$tmp"
-core=$tmp/swarmux-core
+core=$tmp/teratron-core
 if ! "$core" --version >/dev/null 2>&1; then
   # A noexec mount under the temp dir fails the check with EACCES, which is
   # not "cannot run here": stage on the destination filesystem and re-check.
   mkdir -p "$bin"
-  core=$bin/swarmux-core.staged
-  cp "$tmp/swarmux-core" "$core" && chmod 755 "$core" || fail "cannot stage hc in $bin"
+  core=$bin/teratron-core.staged
+  cp "$tmp/teratron-core" "$core" && chmod 755 "$core" || fail "cannot stage hc in $bin"
   "$core" --version >/dev/null 2>&1 || fail "the downloaded hc does not run on this machine"
 fi
 # App completion must converge even before the first bundled release exists.
-if [ "${HC_BUNDLE_ONLY:-0}" = 1 ] && [ ! -x "$tmp/SWARMUX Core.app/Contents/MacOS/swarmux-core" ]; then
+if [ "${HC_BUNDLE_ONLY:-0}" = 1 ] && [ ! -x "$tmp/TERATRON Core.app/Contents/MacOS/teratron-core" ]; then
   exit 0
 fi
 mkdir -p "$bin"
@@ -83,12 +83,12 @@ bundle=0
 if [ "$os" = macos ] && [ "$(id -u)" != 0 ]; then
   case "$bin" in "$HOME"/*) bundle=1 ;; esac
 fi
-if [ "$bundle" = 1 ] && [ -x "$tmp/SWARMUX Core.app/Contents/MacOS/swarmux-core" ]; then
+if [ "$bundle" = 1 ] && [ -x "$tmp/TERATRON Core.app/Contents/MacOS/teratron-core" ]; then
   action=installed
-  [ ! -x "$bin/swarmux-core" ] || action=updated
-  bundled="$tmp/SWARMUX Core.app/Contents/MacOS/swarmux-core"
+  [ ! -x "$bin/teratron-core" ] || action=updated
+  bundled="$tmp/TERATRON Core.app/Contents/MacOS/teratron-core"
   if [ "$action" = updated ]; then
-    installed=$("$bin/swarmux-core" --version)
+    installed=$("$bin/teratron-core" --version)
     candidate=$("$bundled" --version)
     awk -v old="$installed" -v new="$candidate" 'BEGIN {
       sub(/^hc /, "", old); sub(/^hc /, "", new)
@@ -97,27 +97,27 @@ if [ "$bundle" = 1 ] && [ -x "$tmp/SWARMUX Core.app/Contents/MacOS/swarmux-core"
     }' || fail "$candidate is older than $installed; use hc update --from with --force to downgrade"
   fi
   case "$releases" in
-    https://chsxthwik.github.io/SWARMUX | https://chsxthwik.github.io/SWARMUX/)
-      /usr/bin/codesign --verify --strict -R '=identifier "com.quantum.swarmux.core" and anchor apple generic and certificate leaf[subject.OU] = "2W9652Q7QR"' "$tmp/SWARMUX Core.app" || fail "not a signed SWARMUX release" ;;
+    https://chsxthwik.github.io/TERATRON | https://chsxthwik.github.io/TERATRON/)
+      /usr/bin/codesign --verify --strict -R '=identifier "com.quantum.teratron.core" and anchor apple generic and certificate leaf[subject.OU] = "2W9652Q7QR"' "$tmp/TERATRON Core.app" || fail "not a signed TERATRON release" ;;
   esac
-  "$bundled" --hc-install-bundle "$bundled" "$bin/swarmux-core" || fail "installing SWARMUX Core.app failed"
+  "$bundled" --hc-install-bundle "$bundled" "$bin/teratron-core" || fail "installing TERATRON Core.app failed"
   # A fresh install must not start a core (especially not a system/root core).
   if [ "$action" = updated ]; then
-    "$bin/swarmux-core" server restart >/dev/null || fail "restarting the core failed"
+    "$bin/teratron-core" server restart >/dev/null || fail "restarting the core failed"
   fi
-  say "hc $version $action as SWARMUX Core.app. Recreate pre-update terminals if macOS privacy access is broken; running terminals were kept."
-elif [ -x "$bin/swarmux-core" ]; then
+  say "hc $version $action as TERATRON Core.app. Recreate pre-update terminals if macOS privacy access is broken; running terminals were kept."
+elif [ -x "$bin/teratron-core" ]; then
   # Swapped the planned way, so its terminals keep running.
-  "$bin/swarmux-core" update --from "$core" >/dev/null || fail "updating $bin/swarmux-core failed (see above)"
+  "$bin/teratron-core" update --from "$core" >/dev/null || fail "updating $bin/teratron-core failed (see above)"
   say "hc updated to $version."
 else
-  cp "$core" "$bin/swarmux-core.new"
-  chmod 755 "$bin/swarmux-core.new"
-  mv -f "$bin/swarmux-core.new" "$bin/swarmux-core"
-  say "hc $version installed into $bin/swarmux-core."
+  cp "$core" "$bin/teratron-core.new"
+  chmod 755 "$bin/teratron-core.new"
+  mv -f "$bin/teratron-core.new" "$bin/teratron-core"
+  say "hc $version installed into $bin/teratron-core."
 fi
 if ! command -v hc >/dev/null 2>&1 && [ ! -e "$bin/hc" ]; then
-  ln -s swarmux-core "$bin/hc"
+  ln -s teratron-core "$bin/hc"
 fi
 
 case ":$PATH:" in

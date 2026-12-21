@@ -6,7 +6,7 @@ set -eu
 ref=${1:?usage: scripts/upgrade-test.sh <git ref of the previous release>}
 root=$(git rev-parse --show-toplevel)
 sha=$(git -C "$root" rev-parse --short "$ref")
-bin=/var/tmp/hc-upgrade/$sha/swarmux-core
+bin=/var/tmp/hc-upgrade/$sha/teratron-core
 if [ ! -x "$bin" ]; then
     src=/var/tmp/hc-upgrade/$sha-src
     rm -rf "$src"
@@ -17,9 +17,9 @@ if [ ! -x "$bin" ]; then
     else
         git -C "$src" submodule update --init --depth 1 vendor/ghostty
     fi
-    (cd "$src" && CARGO_TARGET_DIR=/var/tmp/hc-upgrade/target cargo build -q --bin swarmux-core)
+    (cd "$src" && CARGO_TARGET_DIR=/var/tmp/hc-upgrade/target cargo build -q --bin teratron-core)
     mkdir -p "$(dirname "$bin")"
-    cp /var/tmp/hc-upgrade/target/debug/swarmux-core "$bin"
+    cp /var/tmp/hc-upgrade/target/debug/teratron-core "$bin"
     git -C "$root" worktree remove --force "$src"
 fi
 cd "$root"

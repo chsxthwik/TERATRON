@@ -3,14 +3,14 @@ use std::process::Command;
 #[test]
 #[ignore = "requires a native desktop; run cargo test --test commands check_keeps_shared_state_transient -- --ignored"]
 fn check_keeps_shared_state_transient() {
-    let root = std::env::temp_dir().join(format!("swarmux-check-shared-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("teratron-check-shared-{}", std::process::id()));
     let home = root.join("home");
     let module = root.join("mod");
     std::fs::create_dir_all(&home).unwrap();
     std::fs::create_dir_all(&module).unwrap();
     std::fs::write(module.join("main.js"), r#"
 import { View, div } from "gpui-kit";
-import { shared, setShared } from "swarmux";
+import { shared, setShared } from "teratron";
 export default class Probe extends View {
   init() {
     if (shared("sentinel") !== null) throw new Error("read desktop state");
@@ -23,9 +23,9 @@ export default class Probe extends View {
     let path = home.join("shared.json");
     for original in [Some("{\"sentinel\":true}"), Some("broken json"), None] {
         if let Some(text) = original { std::fs::write(&path, text).unwrap(); }
-        let output = Command::new(env!("CARGO_BIN_EXE_swarmux"))
+        let output = Command::new(env!("CARGO_BIN_EXE_teratron"))
             .arg("check").arg(&module)
-            .env("SWARMUX_HOME", &home)
+            .env("TERATRON_HOME", &home)
             .env("HC_SESSION", format!("check-shared-{}", std::process::id()))
             .env("XDG_CONFIG_HOME", root.join("config"))
             .env("XDG_STATE_HOME", root.join("state"))
@@ -43,13 +43,13 @@ export default class Probe extends View {
 #[test]
 fn commands_need_no_window_or_app_home() {
     let home = std::env::temp_dir().join(format!(
-        "swarmux-commands-{}-{}",
+        "teratron-commands-{}-{}",
         std::process::id(),
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
     ));
-    let output = Command::new(env!("CARGO_BIN_EXE_swarmux"))
+    let output = Command::new(env!("CARGO_BIN_EXE_teratron"))
         .arg("commands")
-        .env("SWARMUX_HOME", &home)
+        .env("TERATRON_HOME", &home)
         .output()
         .unwrap();
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));

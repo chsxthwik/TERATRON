@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How much CPU the app uses, and how often it draws, in fixed scenarios.
 
-    scripts/bench.py [--bin target/release/swarmux] [--seconds 20] [--sample]
+    scripts/bench.py [--bin target/release/teratron] [--seconds 20] [--sample]
 
 Runs the app on its own temporary home and core session, so nothing of yours
 is touched; prints the artifact folder and keeps it after cleanup. Requires hc
@@ -86,12 +86,12 @@ while True:
 def env():
     e = dict(os.environ)
     e.update(
-        SWARMUX_HOME=f"{ROOT}/home",
+        TERATRON_HOME=f"{ROOT}/home",
         HC_SESSION=SESSION,  # Short name avoids macOS socket-path limits.
         XDG_STATE_HOME=f"{ROOT}/state",
         PYTHONIOENCODING="utf-8",
-        SWARMUX_NO_SOUND="1",
-        SWARMUX_BENCH=f"{ROOT}/frames.jsonl",
+        TERATRON_NO_SOUND="1",
+        TERATRON_BENCH=f"{ROOT}/frames.jsonl",
         WAYLAND_DISPLAY=e.get("WAYLAND_DISPLAY", ""),
     )
     for key in ("HC_SOCKET", "HC_TERMINAL_ID", "HC_TERMINAL_SOCKET", "HC_SCOPE"):
@@ -321,7 +321,7 @@ def measure(name, app, seconds, sample):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--bin", default=os.path.join(HERE, "..", "target", "release", "swarmux.exe" if sys.platform == "win32" else "swarmux"))
+    ap.add_argument("--bin", default=os.path.join(HERE, "..", "target", "release", "teratron.exe" if sys.platform == "win32" else "teratron"))
     ap.add_argument("--seconds", type=int, default=20)
     ap.add_argument("--sample", action="store_true")
     ap.add_argument("--zoom", type=float, default=1.0)
@@ -336,7 +336,7 @@ def main():
     ONLY = a.only
     bin = os.path.abspath(a.bin)
 
-    ROOT = tempfile.mkdtemp(prefix="swarmux-bench-", dir=None if sys.platform == "win32" else "/var/tmp")
+    ROOT = tempfile.mkdtemp(prefix="teratron-bench-", dir=None if sys.platform == "win32" else "/var/tmp")
     SESSION = "hb" + os.path.basename(ROOT)[-6:]
     print(f"bench: {ROOT}", flush=True)
     with open(f"{ROOT}/run.json", "w") as f:

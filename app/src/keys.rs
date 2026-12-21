@@ -1,4 +1,4 @@
-//! ~/.config/swarmux/keys.json: string or object actions, reloaded live.
+//! ~/.config/teratron/keys.json: string or object actions, reloaded live.
 //!
 //! ```json
 //! {
@@ -18,14 +18,14 @@
 
 use gpui::{App, KeyBinding, KeyBindingContextPredicate, NoAction};
 use std::rc::Rc;
-use swarmux_shell::action::ShellAction;
+use teratron_shell::action::ShellAction;
 use std::collections::BTreeMap;
 
 /// The reserved shortcut that restores the default layout and keys.
 pub const ESCAPE_HATCH: &str = "ctrl-alt-shift-escape";
 
 /// The shipped keys: prefix-free; plain ctrl+letter always stays with the
-/// program. SWARMUX uses ctrl+shift (defaults/keys.json), or cmd on macOS
+/// program. TERATRON uses ctrl+shift (defaults/keys.json), or cmd on macOS
 /// (defaults/keys.macos.json, with Mac terminal editing keys).
 #[cfg(not(target_os = "macos"))]
 pub const DEFAULTS: &str = include_str!("../defaults/keys.json");
@@ -119,7 +119,7 @@ pub fn path() -> std::path::PathBuf {
 fn tab(section: &str) -> Result<KeyBindingContextPredicate, String> {
     use KeyBindingContextPredicate::{Equal, Identifier};
     match section {
-        "global" => Ok(Identifier("SWARMUX".into())),
+        "global" => Ok(Identifier("TERATRON".into())),
         "terminal" => Ok(Identifier("Terminal".into())),
         s => match (s.strip_prefix("mod:"), s.strip_prefix("layout:")) {
             (Some(p), _) if !p.is_empty() => Ok(Equal("mod".into(), p.to_owned().into())),
@@ -216,7 +216,7 @@ pub fn parse(text: &str) -> Result<Vec<KeyBinding>, String> {
                 }
             }
             if keys == ESCAPE_HATCH {
-                problems.push(format!("{ESCAPE_HATCH} is reserved for resetting SWARMUX"));
+                problems.push(format!("{ESCAPE_HATCH} is reserved for resetting TERATRON"));
                 continue;
             }
             let action: Box<dyn gpui::Action> = if let Binding::Object(value) = action {
@@ -273,7 +273,7 @@ pub fn install(bindings: Vec<KeyBinding>, cx: &mut App) {
 mod tests {
     #[test]
     fn only_byte_identical_shipped_keys_are_upgraded() {
-        let dir = std::env::temp_dir().join(format!("swarmux-keys-migration-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("teratron-keys-migration-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("keys.json");
         for (defaults, originals) in [
@@ -414,7 +414,7 @@ mod tests {
             "hello:world", "", "3", "-1", "true", "null", "[]", "[broken", r#""name""#] {
             let action = format!("space.new:{value}");
             let bindings = super::parse(&json!({"global":{"f6":action}}).to_string()).unwrap();
-            let bound = bindings[0].action().as_any().downcast_ref::<swarmux_shell::action::ShellAction>().unwrap();
+            let bound = bindings[0].action().as_any().downcast_ref::<teratron_shell::action::ShellAction>().unwrap();
             assert_eq!(bound.id(), action);
             let (name, payload) = bound.id().split_once(':').unwrap();
             assert_eq!(crate::commands::shorthand(crate::commands::find(name).unwrap(), payload), json!({"name":value}));

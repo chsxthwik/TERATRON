@@ -3,9 +3,9 @@
     "Cargo.lock",
     "Cargo.toml",
     "crates/ghostty-sys/Cargo.toml",
-    "crates/swarmux-shell/Cargo.toml",
-    "crates/swarmux-shell/LICENSE-APACHE",
-    "crates/swarmux-shell/rquickjs-compat/Cargo.toml",
+    "crates/teratron-shell/Cargo.toml",
+    "crates/teratron-shell/LICENSE-APACHE",
+    "crates/teratron-shell/rquickjs-compat/Cargo.toml",
     "defaults/icons/LICENSES.md",
     "vendor/gpui-kit/Cargo.toml",
     "vendor/gpui-kit/LICENSE-APACHE",
@@ -53,10 +53,10 @@
       ]
     },
     {
-      "name": "gpui-kit shell (origin of crates/swarmux-shell)",
+      "name": "gpui-kit shell (origin of crates/teratron-shell)",
       "source": "https://github.com/longbridge/gpui-kit/tree/1ccf011/crates/shell",
       "files": [
-        "crates/swarmux-shell/LICENSE-APACHE"
+        "crates/teratron-shell/LICENSE-APACHE"
       ]
     },
     {
@@ -186,7 +186,7 @@
       ]
     },
     {
-      "name": "Pixelated MS Sans Serif fonts (SWARMUX 98)",
+      "name": "Pixelated MS Sans Serif fonts (TERATRON 98)",
       "source": "https://github.com/jdan/98.css; unchanged font conversion.",
       "files": [
         "defaults/mods/win98/fonts/LICENSE-MSSansSerif.txt",
@@ -194,15 +194,15 @@
       ]
     },
     {
-      "name": "PxPlus IBM VGA font (SWARMUX 98)",
+      "name": "PxPlus IBM VGA font (TERATRON 98)",
       "source": "https://int10h.org/oldschool-pc-fonts/",
       "files": [
         "defaults/mods/win98/fonts/LICENSE-PxPlus.txt"
       ]
     },
     {
-      "name": "SWARMUX logo artwork",
-      "source": "Drawn for SWARMUX by QUANTUM (assets/icons/swarmux-ui-icon-clean.svg). SWARMUX 98 artwork is drawn by defaults/mods/win98/art/generate.ts, under the app's Apache-2.0 license.",
+      "name": "TERATRON logo artwork",
+      "source": "Drawn for TERATRON by QUANTUM (assets/icons/teratron-ui-icon-clean.svg). TERATRON 98 artwork is drawn by defaults/mods/win98/art/generate.ts, under the app's Apache-2.0 license.",
       "files": [
         "LICENSE"
       ]

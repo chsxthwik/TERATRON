@@ -1,16 +1,16 @@
 # Contributing
 
-SWARMUX is built to be changed by your agent. If what you want can be done with a mod or a layout, build it, there is no need to wait for us.
+TERATRON is built to be changed by your agent. If what you want can be done with a mod or a layout, build it, there is no need to wait for us.
 
 Issues that ask for a custom mod, or for a feature a mod can already do, get closed.
 
-The same goes for pull requests: the layouts and mods SWARMUX ships take fixes only. Build the features you want as your own mod.
+The same goes for pull requests: the layouts and mods TERATRON ships take fixes only. Build the features you want as your own mod.
 
 Please open an issue for:
-- bugs in SWARMUX itself or in the layouts and mods it ships with;
+- bugs in TERATRON itself or in the layouts and mods it ships with;
 - things a mod cannot do yet (a missing API, an event, a setting).
 
-Show what you built in [Discord](https://discord.gg/PsgRfzmUDg) or share it as a layout ([GitHub topic `swarmux-layout`](https://github.com/topics/swarmux-layout), see [github.com/chsxthwik/SWARMUX/layouts](https://github.com/chsxthwik/SWARMUX/layouts)).
+Show what you built in [Discord](https://discord.gg/PsgRfzmUDg) or share it as a layout ([GitHub topic `teratron-layout`](https://github.com/topics/teratron-layout), see [github.com/chsxthwik/TERATRON/layouts](https://github.com/chsxthwik/TERATRON/layouts)).
 
 ## Code contributions
 

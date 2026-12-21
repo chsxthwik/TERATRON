@@ -1,4 +1,4 @@
-# swarmux-core (`hc`)
+# teratron-core (`hc`)
 
 `hc` runs programs and coding agents in terminals that stay alive after you leave.
 Agents can start other agents, send them work, and hear back; you can attach to any terminal and take over.
@@ -10,13 +10,13 @@ Core draws nothing. Use it from your shell, an agent, or your own app.
 Linux:
 
 ```sh
-curl -fsSL https://chsxthwik.github.io/SWARMUX/core/install.sh | sh
+curl -fsSL https://chsxthwik.github.io/TERATRON/core/install.sh | sh
 ```
 
 Windows (PowerShell):
 
 ```powershell
-powershell -c "irm https://chsxthwik.github.io/SWARMUX/core/install.ps1 | iex"
+powershell -c "irm https://chsxthwik.github.io/TERATRON/core/install.ps1 | iex"
 ```
 
 Builds are available for Linux on x86_64 and aarch64, and Windows on x86_64.
@@ -24,7 +24,7 @@ Linux builds are static. On Windows, templates and quoted shell commands need `s
 
 Run `hc update` to update. Running terminals keep running.
 Updates and `hc server restart` keep the environment the core started with;
-run `hc server restart --fresh` from a terminal outside SWARMUX to use that shell's
+run `hc server restart --fresh` from a terminal outside TERATRON to use that shell's
 environment without ending programs. Stopping and starting also takes a fresh one.
 The update from an older core to 0.1.19 uses the updater's environment once,
 because older cores can't save it for the next core.
@@ -68,8 +68,8 @@ saves nothing starts blank.
 
 With no program, `hc run --bg` starts the machine's shell: `$SHELL` (or
 `/bin/sh`) on Unix, PowerShell 7 on Windows if available, else Windows PowerShell.
-Override it in `~/.config/swarmux-core/config.toml` (Windows:
-`%APPDATA%\swarmux-core\config.toml`, or `$XDG_CONFIG_HOME/swarmux-core/config.toml`
+Override it in `~/.config/teratron-core/config.toml` (Windows:
+`%APPDATA%\teratron-core\config.toml`, or `$XDG_CONFIG_HOME/teratron-core/config.toml`
 when set):
 
 ```toml
@@ -172,7 +172,7 @@ You need Rust, Zig 0.16, and just. CI pins the Rust version in [.github/workflow
 
 ```sh
 git submodule update --init --depth 1
-cargo build --locked -p swarmux-core
+cargo build --locked -p teratron-core
 just check
 ```
 

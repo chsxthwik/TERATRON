@@ -1,4 +1,4 @@
-//! Finding swarmux-core (`hc`) on this machine. The app doesn't carry one: it
+//! Finding teratron-core (`hc`) on this machine. The app doesn't carry one: it
 //! uses the core people installed, or installs the core's own release.
 //!
 //! Where it looks, in order: `core` in settings.json; this process's PATH;
@@ -24,10 +24,10 @@ pub fn install_cli_link() {
     if let Err(e) = std::thread::Builder::new().name("cli-link".into()).spawn(|| {
         let result = std::env::current_exe().and_then(|exe| cli_link::ensure(&crate::mods::home(), &exe));
         if let Err(e) = result {
-            tracing::warn!("cannot install swarmux CLI link: {e}");
+            tracing::warn!("cannot install teratron CLI link: {e}");
         }
     }) {
-        tracing::warn!("cannot start swarmux CLI setup: {e}");
+        tracing::warn!("cannot start teratron CLI setup: {e}");
     }
 }
 
@@ -106,22 +106,22 @@ fn merged_path(login: Option<&std::ffi::OsStr>, usual: &[PathBuf], current: &std
     std::env::join_paths(dirs).ok()
 }
 
-/// `hc X.Y.Z` if this binary is swarmux-core and runs.
+/// `hc X.Y.Z` if this binary is teratron-core and runs.
 pub fn version(bin: &Path) -> Option<String> {
     let out = crate::spawn::command(bin).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout).trim().to_owned();
     (out.status.success() && text.starts_with("hc ")).then_some(text)
 }
 
-/// The first swarmux-core found, or None.
+/// The first teratron-core found, or None.
 pub fn find(configured: Option<&str>) -> Option<PathBuf> {
     let home = crate::mods::home();
     let pick = |candidates: Vec<PathBuf>| candidates.into_iter().filter(|c| c.is_file()).find(|c| version(c).is_some());
     if let Some(found) = pick(configured.map(|c| vec![expand(c, &home)]).unwrap_or_default()) {
         return Some(found);
     }
-    // Tests: SWARMUX_CORE_DIRS replaces every place SWARMUX would look.
-    if let Some(dirs) = std::env::var_os("SWARMUX_CORE_DIRS") {
+    // Tests: TERATRON_CORE_DIRS replaces every place TERATRON would look.
+    if let Some(dirs) = std::env::var_os("TERATRON_CORE_DIRS") {
         return pick(std::env::split_paths(&dirs).flat_map(|d| names(&d)).collect());
     }
     // The quick places first; the login shell (slow) only if they have none.
@@ -139,19 +139,19 @@ fn expand(p: &str, home: &Path) -> PathBuf {
 
 fn names(dir: &Path) -> [PathBuf; 2] {
     let exe = std::env::consts::EXE_SUFFIX;
-    [dir.join(format!("swarmux-core{exe}")), dir.join(format!("hc{exe}"))]
+    [dir.join(format!("teratron-core{exe}")), dir.join(format!("hc{exe}"))]
 }
 
 fn dirs_on(path: &std::ffi::OsStr) -> impl Iterator<Item = PathBuf> + '_ {
     std::env::split_paths(path)
 }
 
-/// Where swarmux-core gets installed: its own installer and SWARMUX 1.x's
+/// Where teratron-core gets installed: its own installer and TERATRON 1.x's
 /// (~/.local/bin), Homebrew, mise, Nix, cargo.
 fn usual_dirs(home: &Path) -> Vec<PathBuf> {
     if cfg!(windows) {
         let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|| home.join("AppData/Local"));
-        return vec![local.join("Programs/swarmux-core"), home.join(".cargo/bin")];
+        return vec![local.join("Programs/teratron-core"), home.join(".cargo/bin")];
     }
     let mut dirs = vec![
         home.join(".local/bin"),
@@ -163,9 +163,9 @@ fn usual_dirs(home: &Path) -> Vec<PathBuf> {
         home.join(".cargo/bin"),
     ];
     if cfg!(target_os = "macos") {
-        dirs.push(home.join(".local/share/swarmux-core/current/Contents/MacOS"));
-        // Older installers placed the bundle directly in swarmux-core.
-        dirs.push(home.join(".local/share/swarmux-core/SWARMUX Core.app/Contents/MacOS"));
+        dirs.push(home.join(".local/share/teratron-core/current/Contents/MacOS"));
+        // Older installers placed the bundle directly in teratron-core.
+        dirs.push(home.join(".local/share/teratron-core/TERATRON Core.app/Contents/MacOS"));
     }
     dirs
 }
@@ -177,7 +177,7 @@ fn login_shell_path() -> Option<std::ffi::OsString> {
     }
     let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into());
     let mut child = crate::spawn::detached_command(shell)
-        .args(["-lc", "printf 'swarmux-path[%s]swarmux-path' \"$PATH\""])
+        .args(["-lc", "printf 'teratron-path[%s]teratron-path' \"$PATH\""])
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -203,15 +203,15 @@ fn login_shell_path() -> Option<std::ffi::OsString> {
 /// The PATH inside the probe's frame: a chatty profile prints around it, and a shell that
 /// doesn't speak sh (nushell) answers an error, nothing, or `$PATH` literally.
 fn login_path_answer(out: &str) -> Option<std::ffi::OsString> {
-    let (_, rest) = out.split_once("swarmux-path[")?;
-    let (path, _) = rest.rsplit_once("]swarmux-path")?;
+    let (_, rest) = out.split_once("teratron-path[")?;
+    let (path, _) = rest.rsplit_once("]teratron-path")?;
     (!path.is_empty() && path != "$PATH").then(|| path.into())
 }
 
 /// Installs the core's latest release with its own installer (into
 /// ~/.local/bin, or HC_INSTALL_DIR), then finds it. Err: what went wrong.
 pub fn install() -> Result<PathBuf, String> {
-    let releases = std::env::var("SWARMUX_RELEASES_URL").unwrap_or_else(|_| "https://chsxthwik.github.io/SWARMUX".into());
+    let releases = std::env::var("TERATRON_RELEASES_URL").unwrap_or_else(|_| "https://chsxthwik.github.io/TERATRON".into());
     let mut cmd = if cfg!(windows) {
         let mut c = crate::spawn::command("powershell");
         c.args(["-NoProfile", "-Command", &format!("irm {releases}/core/install.ps1 | iex")]);
@@ -234,13 +234,13 @@ pub fn install() -> Result<PathBuf, String> {
             home.join(".local/bin")
         }
     });
-    let bin = dir.join(format!("swarmux-core{}", std::env::consts::EXE_SUFFIX));
-    version(&bin).map(|_| bin).ok_or_else(|| "installed, but swarmux-core doesn't run".into())
+    let bin = dir.join(format!("teratron-core{}", std::env::consts::EXE_SUFFIX));
+    version(&bin).map(|_| bin).ok_or_else(|| "installed, but teratron-core doesn't run".into())
 }
 
 /// Updates the core to its latest release (`hc update`: same generation only,
 /// terminals kept). Ok: the version it runs now. Err: what it said, e.g.
-/// "belongs to Homebrew: brew upgrade swarmux-core".
+/// "belongs to Homebrew: brew upgrade teratron-core".
 pub fn update() -> Result<String, String> {
     update_to(None)
 }
@@ -272,7 +272,7 @@ const BUNDLE_INSTALL_SCRIPT: &str = "installer=$(curl -fsSL \"$1/core/install.sh
 #[cfg(any(target_os = "macos", all(test, unix)))]
 fn bundle_completion_path(bin: &Path, home: &Path) -> bool {
     bin.starts_with(home)
-        && !bin.ends_with("Contents/MacOS/swarmux-core")
+        && !bin.ends_with("Contents/MacOS/teratron-core")
         && !["/Cellar/", "/nix/store/", "/mise/installs/"]
             .iter().any(|marker| bin.to_string_lossy().contains(marker))
 }
@@ -295,12 +295,12 @@ fn ensure_core_bundle(version: &str) -> Result<(), String> {
     }
     // Never replace a contributor's build, package-manager core, or a host app.
     let official = crate::spawn::command("/usr/bin/codesign")
-        .args(["--verify", "--strict", "-R", "=identifier \"com.quantum.swarmux.core\" and anchor apple generic and certificate leaf[subject.OU] = \"2W9652Q7QR\""])
+        .args(["--verify", "--strict", "-R", "=identifier \"com.quantum.teratron.core\" and anchor apple generic and certificate leaf[subject.OU] = \"2W9652Q7QR\""])
         .arg(&bin).output().is_ok_and(|out| out.status.success());
     if !official {
         return Ok(());
     }
-    let releases = std::env::var("SWARMUX_RELEASES_URL").unwrap_or_else(|_| "https://chsxthwik.github.io/SWARMUX".into());
+    let releases = std::env::var("TERATRON_RELEASES_URL").unwrap_or_else(|_| "https://chsxthwik.github.io/TERATRON".into());
     let mut cmd = crate::spawn::command("sh");
     cmd.args([
         "-c",
@@ -335,11 +335,11 @@ mod tests {
     #[test]
     fn a_login_shell_answer_is_the_path_inside_the_frame() {
         for path in ["/opt/homebrew/bin:/usr/bin::/bin", ".:/custom/agents/bin:/usr/bin", "~/bin:/opt/$x/bin:bin", ":/usr/bin:", ":"] {
-            let framed = format!("Welcome!\nswarmux-path[{path}]swarmux-path\nbye\n");
+            let framed = format!("Welcome!\nteratron-path[{path}]teratron-path\nbye\n");
             assert_eq!(login_path_answer(&framed).as_deref(), Some(std::ffi::OsStr::new(path)), "{path:?}");
         }
         // What nushell answers, a shell that printed nothing, and an unexpanded PATH.
-        for garbage in ["Error: nu::parser::missing_flag_param", "", "/usr/bin:/bin", "swarmux-path[]swarmux-path", "swarmux-path[$PATH]swarmux-path"] {
+        for garbage in ["Error: nu::parser::missing_flag_param", "", "/usr/bin:/bin", "teratron-path[]teratron-path", "teratron-path[$PATH]teratron-path"] {
             assert_eq!(login_path_answer(garbage), None, "{garbage:?}");
         }
     }
@@ -348,17 +348,17 @@ mod tests {
     #[test]
     fn the_independent_core_bundle_is_a_discovery_fallback() {
         let home = Path::new("/Users/test");
-        let dir = home.join(".local/share/swarmux-core/current/Contents/MacOS");
-        let legacy = home.join(".local/share/swarmux-core/SWARMUX Core.app/Contents/MacOS");
+        let dir = home.join(".local/share/teratron-core/current/Contents/MacOS");
+        let legacy = home.join(".local/share/teratron-core/TERATRON Core.app/Contents/MacOS");
         let dirs = usual_dirs(home);
         assert_eq!(&dirs[dirs.len() - 2..], &[dir.clone(), legacy]);
-        assert_eq!(names(&dir)[0], dir.join("swarmux-core"));
+        assert_eq!(names(&dir)[0], dir.join("teratron-core"));
     }
 
     #[cfg(unix)]
     #[test]
     fn setup_can_replace_an_unusable_core_before_reconnecting() {
-        const CHILD: &str = "SWARMUX_TEST_RESELECT_CORE";
+        const CHILD: &str = "TERATRON_TEST_RESELECT_CORE";
         if std::env::var_os(CHILD).is_none() {
             let output = Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "core_bin::tests::setup_can_replace_an_unusable_core_before_reconnecting", "--nocapture"])
@@ -367,7 +367,7 @@ mod tests {
             return;
         }
         use std::os::unix::fs::PermissionsExt;
-        let root = std::env::temp_dir().join(format!("swarmux-core-reselect-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("teratron-core-reselect-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let bad = root.join("bad-hc");
         std::fs::write(&bad, "#!/bin/sh\nif [ \"$1\" = --version ]; then echo hc 0.1.18; exit; fi\nread hello\necho unusable >&2\nexit 1\n").unwrap();
@@ -402,13 +402,13 @@ mod tests {
     #[test]
     fn bundle_completion_skips_managed_and_system_paths() {
         let home = Path::new("/Users/test");
-        assert!(bundle_completion_path(&home.join(".local/bin/swarmux-core"), home));
+        assert!(bundle_completion_path(&home.join(".local/bin/teratron-core"), home));
         for bin in [
-            "/usr/local/bin/swarmux-core",
-            "/opt/homebrew/Cellar/swarmux-core/1/bin/swarmux-core",
-            "/nix/store/abc/bin/swarmux-core",
-            "/Users/test/.local/share/mise/installs/swarmux-core/1/swarmux-core",
-            "/Users/test/.local/share/swarmux-core/current/Contents/MacOS/swarmux-core",
+            "/usr/local/bin/teratron-core",
+            "/opt/homebrew/Cellar/teratron-core/1/bin/teratron-core",
+            "/nix/store/abc/bin/teratron-core",
+            "/Users/test/.local/share/mise/installs/teratron-core/1/teratron-core",
+            "/Users/test/.local/share/teratron-core/current/Contents/MacOS/teratron-core",
         ] {
             assert!(!bundle_completion_path(Path::new(bin), home), "{bin}");
         }
@@ -417,11 +417,11 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn bundle_completion_skips_unwritable_directories() {
-        assert!(bundle_completion_writable(&std::env::temp_dir().join("swarmux-core")));
-        assert!(!bundle_completion_writable(Path::new("/nonexistent/swarmux-core")));
+        assert!(bundle_completion_writable(&std::env::temp_dir().join("teratron-core")));
+        assert!(!bundle_completion_writable(Path::new("/nonexistent/teratron-core")));
         let root = Command::new("id").arg("-u").output().unwrap().stdout == b"0\n";
         if !root {
-            assert!(!bundle_completion_writable(Path::new("/usr/bin/swarmux-core")));
+            assert!(!bundle_completion_writable(Path::new("/usr/bin/teratron-core")));
         }
     }
 
@@ -445,14 +445,14 @@ mod tests {
         // Runtime writes can leave a writer fd in a parallel fork, causing ETXTBSY.
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/core-bin");
         assert_eq!(version(&dir.join("hc")), None);
-        let real = dir.join("swarmux-core");
+        let real = dir.join("teratron-core");
         assert_eq!(version(&real).as_deref(), Some("hc 0.1.1"));
         assert_eq!(find(Some(real.to_str().unwrap())), Some(real));
     }
 
     /// Folders under a fresh temp root, each holding the named (empty) programs.
     fn bin_dirs(test: &str, dirs: &[(&str, &[&str])]) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("swarmux-core-path-{test}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("teratron-core-path-{test}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         for (dir, programs) in dirs {
             std::fs::create_dir_all(root.join(dir)).unwrap();
@@ -468,24 +468,24 @@ mod tests {
     }
 
     fn core_in(root: &Path, dir: &str) -> PathBuf {
-        root.join(dir).join(format!("swarmux-core{}", std::env::consts::EXE_SUFFIX))
+        root.join(dir).join(format!("teratron-core{}", std::env::consts::EXE_SUFFIX))
     }
 
     #[test]
     fn path_stays_when_the_core_is_already_first() {
-        let root = bin_dirs("first", &[("core", &["swarmux-core", "hc"]), ("wrappers", &["sudo"])]);
+        let root = bin_dirs("first", &[("core", &["teratron-core", "hc"]), ("wrappers", &["sudo"])]);
         assert_eq!(path_for_core(&path_of(&root, &["core", "wrappers"]), &core_in(&root, "core"), &hc_names()), None);
     }
 
     #[test]
     fn path_keeps_nixos_wrappers_ahead_of_the_core() {
-        let root = bin_dirs("nixos", &[("wrappers", &["sudo"]), ("sw", &["swarmux-core", "hc", "sudo"])]);
+        let root = bin_dirs("nixos", &[("wrappers", &["sudo"]), ("sw", &["teratron-core", "hc", "sudo"])]);
         assert_eq!(path_for_core(&path_of(&root, &["wrappers", "sw"]), &core_in(&root, "sw"), &hc_names()), None);
     }
 
     #[test]
     fn path_moves_the_core_just_ahead_of_another_hc() {
-        let root = bin_dirs("shadow", &[("wrappers", &["sudo"]), ("wm", &["hc"]), ("core", &["swarmux-core", "hc"])]);
+        let root = bin_dirs("shadow", &[("wrappers", &["sudo"]), ("wm", &["hc"]), ("core", &["teratron-core", "hc"])]);
         let path = path_for_core(&path_of(&root, &["wrappers", "wm", "core"]), &core_in(&root, "core"), &hc_names());
         assert_eq!(path, Some(path_of(&root, &["wrappers", "core", "wm"])));
     }
@@ -498,7 +498,7 @@ mod tests {
 
     #[test]
     fn path_moves_the_core_ahead_of_an_earlier_powershell_script() {
-        let root = bin_dirs("ps1", &[("tools", &[]), ("core", &["swarmux-core"])]);
+        let root = bin_dirs("ps1", &[("tools", &[]), ("core", &["teratron-core"])]);
         std::fs::write(root.join("tools/hc.ps1"), "").unwrap();
         std::fs::write(root.join("core/hc.exe"), "").unwrap();
         let path = path_for_core(&path_of(&root, &["tools", "core"]), &core_in(&root, "core"), &pathext_names(""));
@@ -508,7 +508,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn path_stays_when_an_earlier_hc_is_the_same_core() {
-        let root = bin_dirs("link", &[("core", &["swarmux-core"]), ("links", &[])]);
+        let root = bin_dirs("link", &[("core", &["teratron-core"]), ("links", &[])]);
         std::os::unix::fs::symlink(core_in(&root, "core"), root.join("links/hc")).unwrap();
         assert_eq!(path_for_core(&path_of(&root, &["links", "core"]), &core_in(&root, "core"), &hc_names()), None);
     }
@@ -517,7 +517,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn path_moves_the_core_ahead_of_a_link_folder_with_another_hc() {
-        let root = bin_dirs("mixed", &[("core", &["swarmux-core"]), ("links", &[])]);
+        let root = bin_dirs("mixed", &[("core", &["teratron-core"]), ("links", &[])]);
         std::os::unix::fs::symlink(core_in(&root, "core"), root.join("links/hc.exe")).unwrap();
         let path = path_of(&root, &["links", "core"]);
         assert_eq!(path_for_core(&path, &core_in(&root, "core"), &pathext_names("")), None);
@@ -528,7 +528,7 @@ mod tests {
     /// `""` and `tools` are a different folder in each pane, so either may hold another `hc`.
     #[test]
     fn path_moves_the_core_ahead_of_relative_entries_and_keeps_them() {
-        let root = bin_dirs("relative", &[("wrappers", &["sudo"]), ("core", &["swarmux-core", "hc"])]);
+        let root = bin_dirs("relative", &[("wrappers", &["sudo"]), ("core", &["teratron-core", "hc"])]);
         let path_with = |dirs: [&Path; 4]| std::env::join_paths(dirs).unwrap();
         let (wrappers, core) = (root.join("wrappers"), root.join("core"));
         let path = path_for_core(&path_with([&wrappers, "".as_ref(), "tools".as_ref(), &core]), &core_in(&root, "core"), &hc_names());
@@ -537,14 +537,14 @@ mod tests {
 
     #[test]
     fn path_gets_a_missing_core_first() {
-        let root = bin_dirs("missing", &[("wrappers", &["sudo"]), ("other", &[]), ("core", &["swarmux-core", "hc"])]);
+        let root = bin_dirs("missing", &[("wrappers", &["sudo"]), ("other", &[]), ("core", &["teratron-core", "hc"])]);
         let path = path_for_core(&path_of(&root, &["wrappers", "other"]), &core_in(&root, "core"), &hc_names());
         assert_eq!(path, Some(path_of(&root, &["core", "wrappers", "other"])));
     }
 
     #[test]
     fn path_is_just_the_core_when_empty() {
-        let root = bin_dirs("empty", &[("core", &["swarmux-core", "hc"])]);
+        let root = bin_dirs("empty", &[("core", &["teratron-core", "hc"])]);
         let path = path_for_core(std::ffi::OsStr::new(""), &core_in(&root, "core"), &hc_names());
         assert_eq!(path, Some(root.join("core").into_os_string()));
     }

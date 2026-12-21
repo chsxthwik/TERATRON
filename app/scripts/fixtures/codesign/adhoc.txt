@@ -1,5 +1,5 @@
-Executable=/private/tmp/swarmux-codesign2/SWARMUX.app/Contents/MacOS/SWARMUX
-Identifier=com.quantum.swarmux.app
+Executable=/private/tmp/teratron-codesign2/TERATRON.app/Contents/MacOS/TERATRON
+Identifier=com.quantum.teratron.app
 Format=app bundle with Mach-O thin (arm64)
 CodeDirectory v=20400 size=124710 flags=0x2(adhoc) hashes=3891+3 location=embedded
 Signature=adhoc

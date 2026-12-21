@@ -5,7 +5,7 @@
 
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { spaces, panes, agents, run, shared, setShared, nextCommand, exec, layouts, home, settings, openOverlay, closeOverlay } from "swarmux";
+import { spaces, panes, agents, run, shared, setShared, nextCommand, exec, layouts, home, settings, openOverlay, closeOverlay } from "teratron";
 import {
   C, ASSETS, unit, root, bevel, button, etch, grip, icon, programIcon, sfx, apps, setApp, label, own,
   fitLayout, openMenu, openDialog, dither, perform,
@@ -51,7 +51,7 @@ function longDate(d) {
   return d.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 }
 
-/** Seconds since the SWARMUX app started (exec's parent), or null where ps can't say. */
+/** Seconds since the TERATRON app started (exec's parent), or null where ps can't say. */
 async function appAge() {
   try {
     const r = await exec("sh", ["-c", 'ps -o etime= -p "$PPID"']);
@@ -104,7 +104,7 @@ export default class Taskbar {
       }
     });
     if (shared("win98.start")) setShared("win98.start", null);
-    // SWARMUX just started with this layout on: always boot. Else (a switch to
+    // TERATRON just started with this layout on: always boot. Else (a switch to
     // it, a reload of the mod) the half-hour rule below.
     cx.spawn(async () => {
       const age = await appAge();
@@ -112,7 +112,7 @@ export default class Taskbar {
     });
   }
 
-  // Coming into SWARMUX 98: the boot screen and the welcome (at most every half
+  // Coming into TERATRON 98: the boot screen and the welcome (at most every half
   // hour unless forced), else just the chime (not on every reload of the mod).
   boot(force = false) {
     const now = Date.now();
@@ -213,12 +213,12 @@ export default class Taskbar {
       act: { run: ["space.select", { id: p.id }] },
     }));
     const layoutItems = layouts().map((name) => ({
-      label: name === "win98" ? "SWARMUX 98" : name,
+      label: name === "win98" ? "TERATRON 98" : name,
       radio: name === "win98",
       act: { run: ["layout.switch", { name }] },
     }));
     return [
-      { label: "SWARMUX Update", icon: "update", act: { run: ["app.settings", { section: "updates" }] } },
+      { label: "TERATRON Update", icon: "update", act: { run: ["app.settings", { section: "updates" }] } },
       { sep: true },
       {
         label: "&Programs",
@@ -233,7 +233,7 @@ export default class Taskbar {
                 { label: "Solitaire", icon: "sol", act: { app: "sol" } },
               ] },
               { label: "Office Assistant", icon: "clippy", act: { shared: ["win98.clippy", "on"] } },
-              { label: "Welcome to SWARMUX 98", icon: "start", act: { dialog: { kind: "welcome" } } },
+              { label: "Welcome to TERATRON 98", icon: "start", act: { dialog: { kind: "welcome" } } },
               { label: "Command Palette", icon: "find", act: { run: ["app.palette", {}] } },
             ],
           },

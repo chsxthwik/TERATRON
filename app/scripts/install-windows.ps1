@@ -1,5 +1,5 @@
 # Builds this checkout and installs it for the current Windows user.
-function Install-SwarmuxAppFiles($Binary, $Icon, $Destination) {
+function Install-TeratronAppFiles($Binary, $Icon, $Destination) {
     $ErrorActionPreference = "Stop"
     $Destination = [IO.Path]::GetFullPath($Destination)
     $stage = "$Destination.install-$([guid]::NewGuid().ToString('N'))"
@@ -7,8 +7,8 @@ function Install-SwarmuxAppFiles($Binary, $Icon, $Destination) {
     $installed = $false
     try {
         New-Item -ItemType Directory -Path $stage -Force | Out-Null
-        Copy-Item -LiteralPath $Binary -Destination "$stage\swarmux.exe"
-        Copy-Item -LiteralPath $Icon -Destination "$stage\swarmux.svg"
+        Copy-Item -LiteralPath $Binary -Destination "$stage\teratron.exe"
+        Copy-Item -LiteralPath $Icon -Destination "$stage\teratron.svg"
         # Renaming the folder leaves an already running app alive.
         if (Test-Path -LiteralPath $Destination) {
             Rename-Item -LiteralPath $Destination -NewName (Split-Path $backup -Leaf)
@@ -33,7 +33,7 @@ function Install-SwarmuxAppFiles($Binary, $Icon, $Destination) {
         }
         if ($installed -and (Test-Path -LiteralPath $backup)) {
             try { Remove-Item -LiteralPath $backup -Recurse -Force }
-            catch { Write-Warning "Previous build remains at $backup. Remove it after quitting SWARMUX." }
+            catch { Write-Warning "Previous build remains at $backup. Remove it after quitting TERATRON." }
         }
     }
 }
@@ -46,16 +46,16 @@ if ($env:OS -ne "Windows_NT") { throw "This installer requires Windows." }
 Push-Location "$PSScriptRoot\.."
 try {
     cargo build --release --locked --target-dir target
-    if ($LASTEXITCODE) { throw "SWARMUX build failed (exit $LASTEXITCODE)." }
-    $dir = Join-Path $env:LOCALAPPDATA "Programs\swarmux"
-    Install-SwarmuxAppFiles "target\release\swarmux.exe" "assets\icons\swarmux-ui-icon-clean.svg" $dir
+    if ($LASTEXITCODE) { throw "TERATRON build failed (exit $LASTEXITCODE)." }
+    $dir = Join-Path $env:LOCALAPPDATA "Programs\teratron"
+    Install-TeratronAppFiles "target\release\teratron.exe" "assets\icons\teratron-ui-icon-clean.svg" $dir
 } finally {
     Pop-Location
 }
 
-$menu = Join-Path ([Environment]::GetFolderPath("Programs")) "SWARMUX.lnk"
+$menu = Join-Path ([Environment]::GetFolderPath("Programs")) "TERATRON.lnk"
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($menu)
-$link.TargetPath = Join-Path $dir "swarmux.exe"
+$link.TargetPath = Join-Path $dir "teratron.exe"
 $link.WorkingDirectory = $env:USERPROFILE
 $link.Description = "Terminals and coding agents that keep running"
 $link.Save()
@@ -68,11 +68,11 @@ try {
     if (-not $listed) {
         $kind = if ($key.GetValueNames() -contains "Path") { $key.GetValueKind("Path") } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }
         $key.SetValue("Path", $(if ($raw) { "$($raw.TrimEnd(';'));$dir" } else { $dir }), $kind)
-        [Environment]::SetEnvironmentVariable("SWARMUX_INSTALLING", "1", "User")
-        [Environment]::SetEnvironmentVariable("SWARMUX_INSTALLING", $null, "User")
+        [Environment]::SetEnvironmentVariable("TERATRON_INSTALLING", "1", "User")
+        [Environment]::SetEnvironmentVariable("TERATRON_INSTALLING", $null, "User")
     }
 } finally {
     $key.Close()
 }
 if (($env:Path -split ";") -notcontains $dir) { $env:Path += ";$dir" }
-Write-Host "Installed swarmux. Quit and reopen SWARMUX to use the new build."
+Write-Host "Installed teratron. Quit and reopen TERATRON to use the new build."

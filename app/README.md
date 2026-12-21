@@ -1,6 +1,6 @@
-# SWARMUX
+# TERATRON
 
-SWARMUX is a desktop app for terminals and coding agents. Keep work in spaces, see which agents need you, and leave terminals running when you close the window.
+TERATRON is a desktop app for terminals and coding agents. Keep work in spaces, see which agents need you, and leave terminals running when you close the window.
 
 ## Install
 
@@ -9,21 +9,21 @@ SWARMUX is a desktop app for terminals and coding agents. Keep work in spaces, s
 Run in PowerShell on x64 Windows 10 1803 or newer:
 
 ```powershell
-irm https://chsxthwik.github.io/SWARMUX/app/install.ps1 | iex
+irm https://chsxthwik.github.io/TERATRON/app/install.ps1 | iex
 ```
 
-SWARMUX appears in the Start menu. The installer adds `%LOCALAPPDATA%\Programs\swarmux` to your user PATH. Open a new terminal to pick it up.
+TERATRON appears in the Start menu. The installer adds `%LOCALAPPDATA%\Programs\teratron` to your user PATH. Open a new terminal to pick it up.
 
 ### Linux
 
 ```sh
-curl -fsSL https://chsxthwik.github.io/SWARMUX/app/install.sh | sh
+curl -fsSL https://chsxthwik.github.io/TERATRON/app/install.sh | sh
 ```
 
-Linux needs a desktop session and a working Vulkan driver. The installer adds SWARMUX to your apps and puts the command in `~/.local/bin`.
+Linux needs a desktop session and a working Vulkan driver. The installer adds TERATRON to your apps and puts the command in `~/.local/bin`.
 
 Both installers download and run code. Read the [PowerShell installer](distribution/install.ps1) or [shell installer](distribution/install.sh) first if you prefer.
-They also install swarmux-core (`hc`) if it is missing, and the app can install or update a core it cannot use.
+They also install teratron-core (`hc`) if it is missing, and the app can install or update a core it cannot use.
 
 ## Find your work
 
@@ -62,10 +62,10 @@ Remote work keeps running when your local window closes or your laptop sleeps, a
 
 Open the command palette to find an action by name, or open Settings to change fonts, colors, sounds and other preferences.
 Settings > Look also adjusts terminal line height, cell width and scroll speed. All default to 100%; layouts can override them with `terminal_line_height` (0.8–2), `terminal_cell_width` (0.8–2) and `terminal_scroll_speed` (0.1–5).
-The built-in layouts include SWARMUX, Terminals and SWARMUX 98.
+The built-in layouts include TERATRON, Terminals and TERATRON 98.
 A **layout** arranges the window. **Mods** are small JavaScript programs that draw its panels, menus and dialogs.
 
-Duplicate a shipped layout or mod before changing its structure or code. Your copies stay yours; SWARMUX updates the shipped ones on start.
+Duplicate a shipped layout or mod before changing its structure or code. Your copies stay yours; TERATRON updates the shipped ones on start.
 Save a personal layout, mod or key file and the window reloads it.
 A broken edit keeps the last good version and reports the error.
 
@@ -83,22 +83,22 @@ Installed releases check for updates in the background and download a new app be
 Settings → Updates shows what is available. What's New opens after an update; you can open it again from the command palette.
 Builds from source do not update themselves.
 
-SWARMUX collects no usage data. It goes online only to check for updates (from this project's GitHub), and Feedback opens a GitHub issue in your browser for you to review.
+TERATRON collects no usage data. It goes online only to check for updates (from this project's GitHub), and Feedback opens a GitHub issue in your browser for you to review.
 Mods are trusted code, not sandboxed extensions. Read [security and privacy](docs/security.md) before installing someone else's mod.
 
 ## For agents
 
 ```sh
-swarmux --skill
+teratron --skill
 ```
 
-This prints the agent guide for driving the window. The swarmux-core skill points agents here.
-Use swarmux-core for running and coordinating programs; use the app to change what you see.
+This prints the agent guide for driving the window. The teratron-core skill points agents here.
+Use teratron-core for running and coordinating programs; use the app to change what you see.
 
 ```sh
-swarmux ls
-swarmux status
-swarmux commands
+teratron ls
+teratron status
+teratron commands
 ```
 
 The first two inspect the open window. The command list also works without one.
@@ -112,8 +112,8 @@ Clone this repo with its submodules. Use Rust 1.95.0 and Zig 0.16.0, the version
 Linux needs the development packages listed in that workflow.
 
 ```sh
-git clone --recurse-submodules https://github.com/chsxthwik/SWARMUX.git
-cd SWARMUX/app
+git clone --recurse-submodules https://github.com/chsxthwik/TERATRON.git
+cd TERATRON/app
 just build
 just test
 just install
@@ -122,7 +122,7 @@ just install
 Install [just](https://github.com/casey/just) to use these recipes.
 The platform installer builds a release and adds the app to your desktop.
 On Linux it links to this checkout, so keep the checkout in place.
-Quit and reopen SWARMUX to use the new build.
+Quit and reopen TERATRON to use the new build.
 
 Documentation checks also need [Bun](https://bun.sh): `just docs-check` checks generated pages and CLI examples; `just docs-generate` refreshes the reference pages.
 

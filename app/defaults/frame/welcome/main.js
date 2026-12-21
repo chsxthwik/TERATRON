@@ -2,13 +2,13 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, Scrollbar } from "gpui-base";
-import { spaces, run, theme, props, closeOverlay, setShared, shared, hc, appHome, readTextFile, writeTextFile, settings, layout, keys } from "swarmux";
+import { spaces, run, theme, props, closeOverlay, setShared, shared, hc, appHome, readTextFile, writeTextFile, settings, layout, keys } from "teratron";
 
 const I = (name) => `frame/welcome/${name}.svg`;
 const W = (name) => `mods/workspace-chrome/${name}.svg`;
 const PAGES = 4;
-const ASK = "Read ~/.config/swarmux/AGENTS.md, then tell me what you can change in SWARMUX.";
-const MIGRATE = "Read `swarmux --skill`, then migrate my keybinds and settings from ~/.config/swarmux/config.toml";
+const ASK = "Read ~/.config/teratron/AGENTS.md, then tell me what you can change in TERATRON.";
+const MIGRATE = "Read `teratron --skill`, then migrate my keybinds and settings from ~/.config/teratron/config.toml";
 const APPEARANCES = [
   [null, "System"],
   ["light", "Light"],
@@ -258,7 +258,7 @@ export default class Welcome extends View {
       );
   }
 
-  comingFromSWARMUX(t) {
+  comingFromTERATRON(t) {
     return v_flex()
       .gap(12)
       .p(16)
@@ -271,9 +271,9 @@ export default class Welcome extends View {
           .gap(10)
           .items_center()
           .child(svg(I("terminal")).size(16).text_color(t.muted))
-          .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("Coming from swarmux?")),
+          .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("Coming from teratron?")),
       )
-      .child(this.para(t, "This is a new app on a new core. Your swarmux workspaces stay where they are; nothing moves over."))
+      .child(this.para(t, "This is a new app on a new core. Your teratron workspaces stay where they are; nothing moves over."))
       .child(this.para(t, "Same idea as before: spaces, tabs and terminals."))
       .child(this.para(t, "Want your keybinds and settings carried over? Give your agent this line:"))
       .child(this.copyLine(t, MIGRATE, "w-migrate-copy"));
@@ -284,14 +284,14 @@ export default class Welcome extends View {
   pageOne(t) {
     return v_flex()
       .gap(18)
-      .child(this.title(t, "SWARMUX runs your terminals in the background", "The terminals and agents you open here don't live in this window. They run in swarmux-core, a small background program on your computer. Close SWARMUX, update it, or let it crash, and your agents keep working. Open it again and everything is where you left it, as long as the computer is on."))
+      .child(this.title(t, "TERATRON runs your terminals in the background", "The terminals and agents you open here don't live in this window. They run in teratron-core, a small background program on your computer. Close TERATRON, update it, or let it crash, and your agents keep working. Open it again and everything is where you left it, as long as the computer is on."))
       .child(this.feature(t, "bot", "Agents tell you when they need you", "A ring while one works, \u201cNeeds you\u201d when it asks something, a sound when it finishes."))
       .child(this.feature(t, "messages", "Agents can start helpers", "They show up under the agent that started them. Click one to watch it."))
-      .child(this.feature(t, "layers", "Your other machines, in the same window", "A server or a Mac mini runs its own swarmux-core, so its agents keep going even while this laptop sleeps."))
+      .child(this.feature(t, "layers", "Your other machines, in the same window", "A server or a Mac mini runs its own teratron-core, so its agents keep going even while this laptop sleeps."))
       .child(div().h(1).bg(t.border))
       .child(h_flex().gap(10).items_center().child(div().w(84).text_size(13).text_color(t.muted).child("Appearance")).child(this.segment(t, APPEARANCES, this.appearance, (v, cx) => this.setAppearance(v, cx))))
       .child(h_flex().gap(10).items_center().child(div().w(84).text_size(13).text_color(t.muted).child("Size")).child(this.sizeControl(t)))
-      .child(this.comingFromSWARMUX(t));
+      .child(this.comingFromTERATRON(t));
   }
 
   machineRow(t, icon, name, note, ok) {
@@ -311,7 +311,7 @@ export default class Welcome extends View {
   pageTwo(t) {
     return v_flex()
       .gap(18)
-      .child(this.title(t, "Add your other machines", "Pick a host from your ssh config. SWARMUX connects, installs swarmux-core there if it's missing, and lists that machine in the sidebar with its own spaces."))
+      .child(this.title(t, "Add your other machines", "Pick a host from your ssh config. TERATRON connects, installs teratron-core there if it's missing, and lists that machine in the sidebar with its own spaces."))
       .child(
         v_flex()
           .rounded(12)
@@ -399,7 +399,7 @@ export default class Welcome extends View {
     if (shared("workspace.panels") === undefined || shared("workspace.panels") === null) setShared("workspace.panels", []);
     return v_flex()
       .gap(14)
-      .child(this.title(t, "Choose your panels", "SWARMUX comes with a couple of panels. Turn one on and it appears beside your terminals. Drag this window aside to see it. Later, the buttons in the tab bar open and close them."))
+      .child(this.title(t, "Choose your panels", "TERATRON comes with a couple of panels. Turn one on and it appears beside your terminals. Drag this window aside to see it. Later, the buttons in the tab bar open and close them."))
       .children(PANELS.map((p) => this.panelCard(t, p)))
       .child(
         h_flex()
@@ -447,7 +447,7 @@ export default class Welcome extends View {
           .rounded(10)
           .bg(t.raised)
           .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("Your terminals, outside this window too"))
-          .child(this.para(t, "hc is swarmux-core's command line. In any terminal, hc ls lists everything running and hc attach t3 jumps into one. Your agents can use it to start and watch other agents for you. Tell them to read hc's help, or make it a skill.")),
+          .child(this.para(t, "hc is teratron-core's command line. In any terminal, hc ls lists everything running and hc attach t3 jumps into one. Your agents can use it to start and watch other agents for you. Tell them to read hc's help, or make it a skill.")),
       )
       .child(
         v_flex()
@@ -456,7 +456,7 @@ export default class Welcome extends View {
           .rounded(10)
           .bg(t.raised)
           .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("More examples in Settings"))
-          .child(this.para(t, "Settings \u203a Look has more layouts to try or start from, SWARMUX 98 among them. Your agent can copy any of them and change anything.")),
+          .child(this.para(t, "Settings \u203a Look has more layouts to try or start from, TERATRON 98 among them. Your agent can copy any of them and change anything.")),
       )
       .child(this.para(t, "Something off or missing? Settings \u203a Send feedback. We read every one."));
   }
@@ -499,8 +499,8 @@ export default class Welcome extends View {
           .items_center()
           .border_b(1)
           .border_color(t.border)
-          .child(image("frame/welcome/swarmux.png").w(24).h(24).rounded(6).flex_none())
-          .child(div().text_size(14).font_semibold().text_color(t.foreground).child("Welcome to SWARMUX"))
+          .child(image("frame/welcome/teratron.png").w(24).h(24).rounded(6).flex_none())
+          .child(div().text_size(14).font_semibold().text_color(t.foreground).child("Welcome to TERATRON"))
           .child(div().flex_1())
           .child(
             div()

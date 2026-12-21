@@ -60,15 +60,15 @@ See [machines](machines.md).
 
 | Item | Default |
 | --- | --- |
-| Unix state | `~/.local/state/swarmux-core/<session>/` |
-| Unix config | `~/.config/swarmux-core/config.toml` |
-| Windows state | `%LOCALAPPDATA%\swarmux-core\<session>\` |
-| Windows config | `%APPDATA%\swarmux-core\config.toml` |
+| Unix state | `~/.local/state/teratron-core/<session>/` |
+| Unix config | `~/.config/teratron-core/config.toml` |
+| Windows state | `%LOCALAPPDATA%\teratron-core\<session>\` |
+| Windows config | `%APPDATA%\teratron-core\config.toml` |
 | Templates | A templates directory beside the config file |
 
 `XDG_STATE_HOME` and `XDG_CONFIG_HOME` override the state and config homes on both platforms.
-On Unix, sockets live under `$XDG_RUNTIME_DIR/swarmux-core/` when set.
-Otherwise core uses `/run/user/<uid>/swarmux-core/` if that runtime directory exists, then falls back to the session's state directory.
+On Unix, sockets live under `$XDG_RUNTIME_DIR/teratron-core/` when set.
+Otherwise core uses `/run/user/<uid>/teratron-core/` if that runtime directory exists, then falls back to the session's state directory.
 The client socket is named `<session>.sock`; holder sockets sit beside it.
 On Windows, pipe names include the account name and session.
 
@@ -92,7 +92,7 @@ Updates restart the core while holders keep the terminals running.
 An update may also restart an older running core when the installed binary is already current.
 
 Release installers and updates download a manifest and check the archive's SHA-256 against it.
-The default release service is HTTPS at chsxthwik.github.io/SWARMUX.
+The default release service is HTTPS at chsxthwik.github.io/TERATRON.
 This trusts the release service and HTTPS; a checksum is not an independently signed release manifest.
 The manifest is not verified with a separate signing key.
 
@@ -101,11 +101,11 @@ When the signing profile is configured, the workflow signs and verifies the exec
 If the profile is unset, it publishes unsigned builds. Windows may block those builds.
 Do not assume every downloaded build is signed.
 
-`hc update --from /path/to/swarmux-core` installs a local build instead of downloading one.
+`hc update --from /path/to/teratron-core` installs a local build instead of downloading one.
 Only use a build you trust. The updater's compatibility checks are not a review of its code.
 
-On macOS, a release that ships `SWARMUX Core.app` installs as that bundle when hc is installed under your home folder and not as root.
-With the default release service, the installer and `hc update` refuse the bundle unless `codesign` finds it signed by SWARMUX's Apple team (`2W9652Q7QR`) with identifier `com.quantum.swarmux.core`.
+On macOS, a release that ships `TERATRON Core.app` installs as that bundle when hc is installed under your home folder and not as root.
+With the default release service, the installer and `hc update` refuse the bundle unless `codesign` finds it signed by TERATRON's Apple team (`2W9652Q7QR`) with identifier `com.quantum.teratron.core`.
 Once hc runs from the bundle, an update will not replace it with a bare executable.
-As root or outside your home folder, they install the plain `swarmux-core` executable, checked only by its SHA-256.
-With another `SWARMUX_RELEASES_URL`, or `hc update --from` a bundle, an ad-hoc signature with that identifier is enough, so that service or file is trusted as it is.
+As root or outside your home folder, they install the plain `teratron-core` executable, checked only by its SHA-256.
+With another `TERATRON_RELEASES_URL`, or `hc update --from` a bundle, an ad-hoc signature with that identifier is enough, so that service or file is trusted as it is.

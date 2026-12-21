@@ -26,19 +26,19 @@ test("legacy pins migrate once listed, retaining offline pins until their labels
   agents.migratePins([local]);
   expect(writes).toEqual([["terminal.pin", { terminal: "t1", pinned: true }]]);
   expect(JSON.parse(data.get("pins")!)).toEqual(["t1", "offline/t2"]);
-  agents.migratePins([{ ...local, labels: { "swarmux.pinned": "1" } }]);
+  agents.migratePins([{ ...local, labels: { "teratron.pinned": "1" } }]);
   expect(JSON.parse(data.get("pins")!)).toEqual(["offline/t2"]);
   const remote = { address: "offline/t2", state: "live", labels: {} };
   agents.migratePins([remote]);
   expect(writes).toHaveLength(2);
-  agents.migratePins([{ ...remote, labels: { "swarmux.pinned": "1" } }]);
+  agents.migratePins([{ ...remote, labels: { "teratron.pinned": "1" } }]);
   expect(data.has("pins")).toBe(false);
 });
 
 test("already shared pins need no write and pending writes survive restart", () => {
   expect(harness([]).data.has("pins")).toBe(false);
   const { agents, data, writes } = harness(["t1"]);
-  agents.migratePins([{ address: "t1", state: "live", labels: { "swarmux.pinned": "1" } }]);
+  agents.migratePins([{ address: "t1", state: "live", labels: { "teratron.pinned": "1" } }]);
   expect(writes).toHaveLength(0);
   expect(data.has("pins")).toBe(false);
   const retry = harness(["t2"]);
@@ -51,9 +51,9 @@ test("already shared pins need no write and pending writes survive restart", () 
 
 test("an unnamed tab's row reads its terminal's title, not the tab number", () => {
   const title = new Function("View", "localStorage", "props", "run", `${source}; return title;`)(class {}, {}, () => ({}), () => {});
-  const claude = { program: { name: "claude", key: "claude" }, title: "SWARMUX session names" };
-  expect(title({ name: "3", named: false }, claude)).toBe("SWARMUX session names");
-  expect(title({ name: "claude", named: true }, claude)).toBe("SWARMUX session names");
+  const claude = { program: { name: "claude", key: "claude" }, title: "TERATRON session names" };
+  expect(title({ name: "3", named: false }, claude)).toBe("TERATRON session names");
+  expect(title({ name: "claude", named: true }, claude)).toBe("TERATRON session names");
   expect(title({ name: "fix login", named: true }, claude)).toBe("fix login");
   expect(title({ name: "3", named: false }, { ...claude, title: "claude" })).toBe("3");
 });
@@ -73,12 +73,12 @@ test("an empty OSC title published as the terminal address keeps the tab name", 
 
 test("a title that is a folder never replaces the tab's name", () => {
   const title = new Function("View", "localStorage", "props", "run", `${source}; return title;`)(class {}, {}, () => ({}), () => {});
-  const claude = { program: { name: "claude", key: "claude" }, title: "SWARMUX session names" };
+  const claude = { program: { name: "claude", key: "claude" }, title: "TERATRON session names" };
   expect(title({ name: "3", named: false }, { ...claude, title: "~/src/api" })).toBe("3");
   expect(title({ name: "3", named: false }, { ...claude, title: "/tmp" })).toBe("3");
   expect(title({ name: "3", named: false }, { ...claude, title: "\u2733 ~/src/api" })).toBe("3");
   expect(title({ name: "3", named: false }, { ...claude, title: "C:\\src\\api" })).toBe("3");
-  expect(title({ name: "3", named: false }, { ...claude, title: "\u2733 SWARMUX session names" })).toBe("SWARMUX session names");
+  expect(title({ name: "3", named: false }, { ...claude, title: "\u2733 TERATRON session names" })).toBe("TERATRON session names");
 });
 
 test("tab labels prefer the first agent, then focused terminal, then first terminal", () => {
@@ -309,20 +309,20 @@ test("a title that opens with a bracket keeps it; each agent's own prefix still 
   const title = new Function("View", "localStorage", "props", "run", `${source}; return title;`)(class {}, {}, () => ({}), () => {});
   const clean = new Function("View", "localStorage", "props", "run", `${source}; return clean;`)(class {}, {}, () => ({}), () => {});
   const claude = { program: { name: "claude", key: "claude" }, title: "" };
-  // The reported bug: a Claude Code session renamed "[swarmux] config" showed as "swarmux] config".
-  expect(title({ name: "3", named: false }, { ...claude, title: "[swarmux] config" })).toBe("[swarmux] config");
+  // The reported bug: a Claude Code session renamed "[teratron] config" showed as "teratron] config".
+  expect(title({ name: "3", named: false }, { ...claude, title: "[teratron] config" })).toBe("[teratron] config");
   // Titles as each agent writes them (from its source).
   const titles: [string, string][] = [
-    ["[swarmux] config", "[swarmux] config"], // Claude Code: the session name
-    ["⠋ [swarmux] config | swarmux", "[swarmux] config | swarmux"], // Codex working
-    ["[ ! ] Action Required | [swarmux] config | swarmux", "Action Required | [swarmux] config | swarmux"], // Codex needs you
-    ["[ . ] Action Required | [swarmux] config | swarmux", "Action Required | [swarmux] config | swarmux"], // ... its other blink phase
-    ["● [ ! ] Action Required | swarmux", "Action Required | swarmux"], // ... with the microphone on
-    ["✦  [swarmux] config (swarmux)", "[swarmux] config (swarmux)"], // Gemini working
-    ["◇  Ready (swarmux)", "Ready (swarmux)"], // Gemini idle
-    ["OC | [swarmux] config", "OC | [swarmux] config"], // OpenCode
-    ["π - [swarmux] config - swarmux", "π - [swarmux] config - swarmux"], // Pi
-    ["⠋ - Thinking - [swarmux] config - grok", "Thinking - [swarmux] config - grok"], // Grok: the spinner's " - " goes too
+    ["[teratron] config", "[teratron] config"], // Claude Code: the session name
+    ["⠋ [teratron] config | teratron", "[teratron] config | teratron"], // Codex working
+    ["[ ! ] Action Required | [teratron] config | teratron", "Action Required | [teratron] config | teratron"], // Codex needs you
+    ["[ . ] Action Required | [teratron] config | teratron", "Action Required | [teratron] config | teratron"], // ... its other blink phase
+    ["● [ ! ] Action Required | teratron", "Action Required | teratron"], // ... with the microphone on
+    ["✦  [teratron] config (teratron)", "[teratron] config (teratron)"], // Gemini working
+    ["◇  Ready (teratron)", "Ready (teratron)"], // Gemini idle
+    ["OC | [teratron] config", "OC | [teratron] config"], // OpenCode
+    ["π - [teratron] config - teratron", "π - [teratron] config - teratron"], // Pi
+    ["⠋ - Thinking - [teratron] config - grok", "Thinking - [teratron] config - grok"], // Grok: the spinner's " - " goes too
   ];
   for (const [raw, shown] of titles) expect(clean(raw)).toBe(shown);
 });

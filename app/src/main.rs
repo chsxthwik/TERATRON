@@ -44,34 +44,34 @@ mod window;
 use gpui::*;
 
 const HELP: &str = "\
-swarmux: the SWARMUX desktop app. With no arguments it opens the window.
+teratron: the TERATRON desktop app. With no arguments it opens the window.
 
 Usage:
-  swarmux                        open the window
-  swarmux ls                     spaces, their tabs and terminals, in the open window
-  swarmux do <command> [args]    run a command: --name api --argv '[\"pi\"]', or one JSON object
-  swarmux feedback <text>        draft feedback for the person to review and send
-  swarmux commands               every command, its arguments, what it does
-  swarmux status                 what the window shows, and any errors
-  swarmux shot [file.png]        save the current window frame (default: swarmux-shot.png)
-  swarmux check <mod folder>     load a mod once and report what's wrong
-  swarmux --skill                Agent Skill: driving the window, and where hc fits
-  swarmux --version
+  teratron                        open the window
+  teratron ls                     spaces, their tabs and terminals, in the open window
+  teratron do <command> [args]    run a command: --name api --argv '[\"pi\"]', or one JSON object
+  teratron feedback <text>        draft feedback for the person to review and send
+  teratron commands               every command, its arguments, what it does
+  teratron status                 what the window shows, and any errors
+  teratron shot [file.png]        save the current window frame (default: teratron-shot.png)
+  teratron check <mod folder>     load a mod once and report what's wrong
+  teratron --skill                Agent Skill: driving the window, and where hc fits
+  teratron --version
 
-The terminals run in swarmux-core (`hc`), which keeps them alive when the
+The terminals run in teratron-core (`hc`), which keeps them alive when the
 window closes. `hc --help`: start, read, wait on and talk to terminals and
 agents. The app shows them and arranges them in spaces and tabs.
 
-Home: ~/.config/swarmux (SWARMUX_HOME picks another).
+Home: ~/.config/teratron (TERATRON_HOME picks another).
 ";
 
-/// The folder tests put their scratch data in: `SWARMUX_TEST_TMPDIR` if set, else /var/tmp.
+/// The folder tests put their scratch data in: `TERATRON_TEST_TMPDIR` if set, else /var/tmp.
 #[cfg(test)]
 fn test_tmp() -> std::path::PathBuf {
-    std::env::var_os("SWARMUX_TEST_TMPDIR").map_or_else(|| "/var/tmp".into(), Into::into)
+    std::env::var_os("TERATRON_TEST_TMPDIR").map_or_else(|| "/var/tmp".into(), Into::into)
 }
 
-/// A Windows window app has no console: answers to `swarmux ls` and the
+/// A Windows window app has no console: answers to `teratron ls` and the
 /// like go to the terminal it was started from. Output already piped (agents,
 /// scripts) keeps its pipes.
 #[cfg(windows)]
@@ -98,7 +98,7 @@ fn main() {
     if args.len() > 1 {
         attach_console();
     }
-    // `swarmux check <mod>` / `swarmux types <mod>`: gpui-shell's own checker, with SWARMUX's module installed.
+    // `teratron check <mod>` / `teratron types <mod>`: gpui-shell's own checker, with TERATRON's module installed.
     if matches!(args.get(1).map(String::as_str), Some("check" | "types")) {
         mods::install_check_policy();
         if args[1] == "check" && let Some(path) = link_check_path(&args[2..]) {
@@ -110,12 +110,12 @@ fn main() {
                 }
                 Ok(_) => {}
                 Err(error) => {
-                    eprintln!("swarmux check: {error:#}");
+                    eprintln!("teratron check: {error:#}");
                     std::process::exit(1);
                 }
             }
         }
-        swarmux_shell::host::main_with_components(swarmux_shell::FrozenComponentRegistry::default());
+        teratron_shell::host::main_with_components(teratron_shell::FrozenComponentRegistry::default());
         return;
     }
     if matches!(args.get(1).map(String::as_str), Some("do" | "status" | "ls" | "commands" | "feedback" | "shot")) {
@@ -128,9 +128,9 @@ fn main() {
         None => {}
         Some("-h" | "--help" | "help") => return print!("{HELP}"),
         Some("--skill") => return print!("{}", include_str!("SKILL.md")),
-        Some("-V" | "--version" | "version") => return println!("swarmux {}", env!("CARGO_PKG_VERSION")),
+        Some("-V" | "--version" | "version") => return println!("teratron {}", env!("CARGO_PKG_VERSION")),
         Some(other) => {
-            eprint!("swarmux: unknown argument {other:?}\n\n{HELP}");
+            eprint!("teratron: unknown argument {other:?}\n\n{HELP}");
             std::process::exit(2);
         }
     }
@@ -139,9 +139,9 @@ fn main() {
     core_bin::fill_path();
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_env("SWARMUX_LOG")
+            tracing_subscriber::EnvFilter::try_from_env("TERATRON_LOG")
                 // Keep gpui_shell=info for JS console logs (SCRIPT_TARGET = "gpui_shell::script").
-                .unwrap_or_else(|_| "warn,swarmux=info,swarmux_shell=info,gpui_shell=info".into()),
+                .unwrap_or_else(|_| "warn,teratron=info,teratron_shell=info,gpui_shell=info".into()),
         )
         .init();
 
@@ -164,7 +164,7 @@ fn main() {
                 // One that can't serve this app gets the screen that fixes it.
                 Ok(core) => hc::check(&core.hello).map(|()| core).map_err(setup::Need::Fix),
                 Err(e) => {
-                    eprintln!("swarmux: {e:#}");
+                    eprintln!("teratron: {e:#}");
                     Err(setup::Need::connection(e))
                 }
             }
@@ -179,12 +179,12 @@ fn main() {
     telemetry::start(settings::telemetry_setting(&person));
     bench::start();
     if let Err(e) = mods::write_workspace() {
-        eprintln!("swarmux: cannot write {}: {e}", mods::app_dir().display());
+        eprintln!("teratron: cannot write {}: {e}", mods::app_dir().display());
     }
 
     gpui_platform::application()
         // Mods run programs already; the user's own links (dotfiles, Nix) may point out.
-        .with_assets(swarmux_shell::AppAssets::new(mods::app_dir()).following_links())
+        .with_assets(teratron_shell::AppAssets::new(mods::app_dir()).following_links())
         .run(move |cx| {
             let fonts = settings::BUNDLED_FONTS.iter().map(|f| std::borrow::Cow::Borrowed(*f)).collect();
             if let Err(e) = cx.text_system().add_fonts(fonts) {
@@ -241,7 +241,7 @@ pub fn open_main(core: std::sync::Arc<hc::Core>, requests: async_channel::Receiv
                 // macOS: always see-through, so a layout can draw its own title bar
                 // live; the app drags the window (window/titlebar.rs).
                 titlebar: Some(TitlebarOptions {
-                    title: Some("SWARMUX".into()),
+                    title: Some("TERATRON".into()),
                     // Windows: hidden for good (it can't change live); the app draws it.
                     appears_transparent: cfg!(any(target_os = "macos", windows)),
                     traffic_light_position: cfg!(target_os = "macos").then(|| point(px(12.0), px(7.0))),
@@ -251,11 +251,11 @@ pub fn open_main(core: std::sync::Arc<hc::Core>, requests: async_channel::Receiv
                 // system's off on the first render, while KWin maps the window, shrinks
                 // it to 20x20; turning it on later (a "system" layout) is fine.
                 window_decorations: Some(WindowDecorations::Client),
-                // SWARMUX Dev and other side-by-side builds get their own dock icon.
-                app_id: Some(std::env::var("SWARMUX_ID").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "swarmux".into())),
+                // TERATRON Dev and other side-by-side builds get their own dock icon.
+                app_id: Some(std::env::var("TERATRON_ID").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "teratron".into())),
                 ..Default::default()
             };
             cx.open_window(options, |window, cx| cx.new(|cx| window::AppWindow::new(core, requests, window, cx)))
-                .expect("cannot open the SWARMUX window");
+                .expect("cannot open the TERATRON window");
             cx.activate(true);
 }

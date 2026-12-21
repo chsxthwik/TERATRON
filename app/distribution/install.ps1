@@ -1,12 +1,12 @@
-# Installs the SWARMUX app on Windows, and swarmux-core if there's none yet:
+# Installs the TERATRON app on Windows, and teratron-core if there's none yet:
 #
-#   powershell -c "irm https://chsxthwik.github.io/SWARMUX/app/install.ps1 | iex"
+#   powershell -c "irm https://chsxthwik.github.io/TERATRON/app/install.ps1 | iex"
 #
-# The app into %LOCALAPPDATA%\Programs\swarmux (added to your PATH for
-# `swarmux`), SWARMUX in the Start menu. The core, with its own installer,
+# The app into %LOCALAPPDATA%\Programs\teratron (added to your PATH for
+# `teratron`), TERATRON in the Start menu. The core, with its own installer,
 # only if none is there yet; the app keeps it current after that. Running it
 # again updates the app (an open one keeps running until it quits). No admin
-# needed. SWARMUX_RELEASES_URL points elsewhere (tests).
+# needed. TERATRON_RELEASES_URL points elsewhere (tests).
 
 # Its own scope: under `irm | iex` it would otherwise set the caller's variables.
 & {
@@ -14,10 +14,10 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 # throw, not exit: under `irm | iex`, exit would close the person's window.
-function Fail($why) { throw "swarmux: $why" }
+function Fail($why) { throw "teratron: $why" }
 
-$releases = if ($env:SWARMUX_RELEASES_URL) { $env:SWARMUX_RELEASES_URL.TrimEnd("/") } else { "https://chsxthwik.github.io/SWARMUX" }
-$dir = Join-Path $env:LOCALAPPDATA "Programs\swarmux"
+$releases = if ($env:TERATRON_RELEASES_URL) { $env:TERATRON_RELEASES_URL.TrimEnd("/") } else { "https://chsxthwik.github.io/TERATRON" }
+$dir = Join-Path $env:LOCALAPPDATA "Programs\teratron"
 $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 if ($arch -ne "AMD64") { Fail "no build for $arch Windows yet (x64 only)" }
 $target = "windows-x86_64"
@@ -27,7 +27,7 @@ if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue) -or -not (Test-Pat
     Fail "needs curl.exe and tar.exe (Windows 10 1803 or newer)"
 }
 
-$tmp = Join-Path ([IO.Path]::GetTempPath()) "swarmux-install-$PID"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) "teratron-install-$PID"
 New-Item -ItemType Directory -Force $tmp | Out-Null
 try {
     curl.exe -fsSL "$releases/app/latest.json" -o "$tmp\latest.json"
@@ -44,7 +44,7 @@ try {
     $plain = $t.url.StartsWith("$releases/", [StringComparison]::Ordinal) -and $t.url.IndexOfAny([char[]]"?#") -lt 0
     $download = if ($plain) { "$($t.url)?src=$src" } else { $t.url }
 
-    Write-Host "Installing SWARMUX $($m.version) for $target..."
+    Write-Host "Installing TERATRON $($m.version) for $target..."
     curl.exe -fsSL $download -o "$tmp\app.tar.gz"
     if ($LASTEXITCODE) { Fail "download failed: $($t.url)" }
     # .NET, not Get-FileHash: that one fails when PowerShell 7 starts 5.1.
@@ -52,18 +52,18 @@ try {
     try { $got = -join ([Security.Cryptography.SHA256]::Create().ComputeHash($stream) | ForEach-Object { $_.ToString("x2") }) } finally { $stream.Close() }
     if ($got -ne $t.sha256) { Fail "the download is damaged (checksum mismatch); try again" }
     & $tar -xzf "$tmp\app.tar.gz" -C $tmp
-    if ($LASTEXITCODE -or -not (Test-Path "$tmp\swarmux\swarmux.exe")) { Fail "the download holds no complete app" }
+    if ($LASTEXITCODE -or -not (Test-Path "$tmp\teratron\teratron.exe")) { Fail "the download holds no complete app" }
 
     # A running app's folder can be renamed, not deleted: the old one goes
     # now if it can, else on the next install.
     New-Item -ItemType Directory -Force (Split-Path $dir) | Out-Null
     Remove-Item -Recurse -Force "$dir.old" -ErrorAction SilentlyContinue
     if (Test-Path $dir) { Rename-Item $dir "$dir.old" }
-    Move-Item "$tmp\swarmux" $dir
+    Move-Item "$tmp\teratron" $dir
     Remove-Item -Recurse -Force "$dir.old" -ErrorAction SilentlyContinue
 
-    $exe = Join-Path $dir "swarmux.exe"
-    $menu = Join-Path ([Environment]::GetFolderPath("Programs")) "SWARMUX.lnk"
+    $exe = Join-Path $dir "teratron.exe"
+    $menu = Join-Path ([Environment]::GetFolderPath("Programs")) "TERATRON.lnk"
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut($menu)
     $link.TargetPath = $exe
     $link.WorkingDirectory = $env:USERPROFILE
@@ -78,25 +78,25 @@ try {
         $kind = if ($key.GetValueNames() -contains "Path") { $key.GetValueKind("Path") } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }
         $key.SetValue("Path", $(if ($raw) { "$($raw.TrimEnd(';'));$dir" } else { $dir }), $kind)
         # Setting any user variable tells running programs the environment changed.
-        [Environment]::SetEnvironmentVariable("SWARMUX_INSTALLING", "1", "User")
-        [Environment]::SetEnvironmentVariable("SWARMUX_INSTALLING", $null, "User")
+        [Environment]::SetEnvironmentVariable("TERATRON_INSTALLING", "1", "User")
+        [Environment]::SetEnvironmentVariable("TERATRON_INSTALLING", $null, "User")
     }
     $key.Close()
     if (($env:Path -split ";") -notcontains $dir) { $env:Path += ";$dir" }
 
     # The core: installed only if there's none yet. One that's already there
     # is left alone; the app updates it.
-    $core = Join-Path $env:LOCALAPPDATA "Programs\swarmux-core\swarmux-core.exe"
-    if (-not (Test-Path $core) -and -not (Get-Command swarmux-core -ErrorAction SilentlyContinue)) {
+    $core = Join-Path $env:LOCALAPPDATA "Programs\teratron-core\teratron-core.exe"
+    if (-not (Test-Path $core) -and -not (Get-Command teratron-core -ErrorAction SilentlyContinue)) {
         try {
-            $env:SWARMUX_RELEASES_URL = $releases
+            $env:TERATRON_RELEASES_URL = $releases
             Invoke-RestMethod "$releases/core/install.ps1" | Invoke-Expression
         } catch {
-            Write-Host "swarmux-core didn't install; SWARMUX will offer it when it opens."
+            Write-Host "teratron-core didn't install; TERATRON will offer it when it opens."
         }
     }
 
-    Write-Host "SWARMUX is installed. Open it from the Start menu, or run: swarmux"
+    Write-Host "TERATRON is installed. Open it from the Start menu, or run: teratron"
 } finally {
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 }

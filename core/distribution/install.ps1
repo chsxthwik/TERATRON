@@ -1,12 +1,12 @@
-# Installs swarmux-core (hc) on Windows, or updates it:
+# Installs teratron-core (hc) on Windows, or updates it:
 #
-#   powershell -c "irm https://chsxthwik.github.io/SWARMUX/core/install.ps1 | iex"
+#   powershell -c "irm https://chsxthwik.github.io/TERATRON/core/install.ps1 | iex"
 #
-# Into %LOCALAPPDATA%\Programs\swarmux-core (swarmux-core.exe, Microsoft's
+# Into %LOCALAPPDATA%\Programs\teratron-core (teratron-core.exe, Microsoft's
 # ConPTY beside it), added to your PATH, with hc.exe linked to it only if no
 # `hc` exists. An hc that is already there is swapped the planned way (hc
 # update --from): running terminals keep running. No admin needed.
-# HC_VERSION=0.2.0 picks a version; SWARMUX_RELEASES_URL points elsewhere
+# HC_VERSION=0.2.0 picks a version; TERATRON_RELEASES_URL points elsewhere
 # (tests); HC_INSTALL_DIR installs elsewhere.
 #
 # `-File install.ps1 <release zip> [session]` installs from a zip already
@@ -23,8 +23,8 @@ $ProgressPreference = "SilentlyContinue"
 # throw, not exit: under `irm | iex`, exit would close the person's window.
 function Fail($why) { throw "hc: $why" }
 
-$releases = if ($env:SWARMUX_RELEASES_URL) { $env:SWARMUX_RELEASES_URL.TrimEnd("/") } else { "https://chsxthwik.github.io/SWARMUX" }
-$dir = if ($env:HC_INSTALL_DIR) { $env:HC_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\swarmux-core" }
+$releases = if ($env:TERATRON_RELEASES_URL) { $env:TERATRON_RELEASES_URL.TrimEnd("/") } else { "https://chsxthwik.github.io/TERATRON" }
+$dir = if ($env:HC_INSTALL_DIR) { $env:HC_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\teratron-core" }
 $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 if ($arch -ne "AMD64") { Fail "no build for $arch Windows yet (x64 only)" }
 $target = "windows-x86_64"
@@ -51,7 +51,7 @@ try {
     # update; the file is the same either way. Only plain URLs on the release
     # server in use are marked: one with a query or fragment (a mirror's
     # signed URL) is fetched exactly as the manifest gives it.
-    $src = if (Test-Path (Join-Path $dir "swarmux-core.exe")) { "update" } else { "install" }
+    $src = if (Test-Path (Join-Path $dir "teratron-core.exe")) { "update" } else { "install" }
     $plain = $t.url.StartsWith("$releases/", [StringComparison]::Ordinal) -and $t.url.IndexOfAny([char[]]"?#") -lt 0
     $download = if ($plain) { "$($t.url)?src=$src" } else { $t.url }
     curl.exe -fsSL $download -o "$tmp\hc.zip"
@@ -63,20 +63,20 @@ try {
   }
     New-Item -ItemType Directory -Force "$tmp\hc" | Out-Null
     & $tar -xf "$tmp\hc.zip" -C "$tmp\hc"
-    $new = "$tmp\hc\swarmux-core.exe"
+    $new = "$tmp\hc\teratron-core.exe"
     if ($LASTEXITCODE -or -not (Test-Path "$tmp\hc\conpty\conpty.dll")) { Fail "the download holds no complete hc" }
     $version = (& $new --version) -replace "^hc ", ""
     if ($LASTEXITCODE) { Fail "the downloaded hc does not run on this machine" }
 
     New-Item -ItemType Directory -Force $dir | Out-Null
-    $exe = Join-Path $dir "swarmux-core.exe"
+    $exe = Join-Path $dir "teratron-core.exe"
     if (Test-Path $exe) {
         # Swapped the planned way, so its terminals keep running.
         & $exe update --from $new | Out-Null
         if ($LASTEXITCODE) { Fail "updating $exe failed (see above)" }
         Write-Host "hc updated to $version."
     } else {
-        Copy-Item -Recurse -Force "$tmp\hc\swarmux-core.exe", "$tmp\hc\conpty" $dir
+        Copy-Item -Recurse -Force "$tmp\hc\teratron-core.exe", "$tmp\hc\conpty" $dir
         Write-Host "hc $version installed into $dir."
     }
     Copy-Item -Recurse -Force "$tmp\hc\THIRD-PARTY-NOTICES" $dir -ErrorAction SilentlyContinue

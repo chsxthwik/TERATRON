@@ -20,7 +20,7 @@ function setup(result: any) {
     openOverlay: (...args: unknown[]) => overlays.push(args),
     exec: async (_cmd: string, _args: string[], options: any) => {
       probes.push(options.on);
-      return { stdout: "Darwin\n/remote/swarmux-core\n" };
+      return { stdout: "Darwin\n/remote/teratron-core\n" };
     },
     hc: async (args: string[]) => {
       calls.push(args);
@@ -99,7 +99,7 @@ test("pending guidance clears when another terminal adds the host and checks Mac
   expect(s.view.state["my-host"]).toBeUndefined();
   expect(s.view.pending.size).toBe(0);
   expect(s.view.typed).toBe("");
-  expect(s.view.macs["my-host"]).toEqual({ name: "remote", core: "/remote/swarmux-core" });
+  expect(s.view.macs["my-host"]).toEqual({ name: "remote", core: "/remote/teratron-core" });
   expect(s.probes).toEqual(["remote"]);
   const count = s.calls.length;
   await s.poll();
@@ -126,7 +126,7 @@ test("success refreshes the list and clears the typed target without opening any
   expect(s.overlays).toEqual([]);
 });
 
-// The ssh config reading with real files and a real sh, started the way SWARMUX
+// The ssh config reading with real files and a real sh, started the way TERATRON
 // starts programs, so a Windows home (C:\Users\...) behaves as it does there.
 async function hostsUnder(prefix: string) {
   const home = await mkdtemp(join(tmpdir(), prefix));
@@ -155,9 +155,9 @@ async function hostsUnder(prefix: string) {
 }
 
 test("every file a wildcard Include matches is listed", async () => {
-  expect(await hostsUnder("swarmux-ssh-")).toEqual([["work", "10.0.0.1"], ["lab", null], ["direct", null]]);
+  expect(await hostsUnder("teratron-ssh-")).toEqual([["work", "10.0.0.1"], ["lab", null], ["direct", null]]);
 });
 
 test("a wildcard Include is listed under a home with a space", async () => {
-  expect(await hostsUnder("swarmux ssh ")).toEqual([["work", "10.0.0.1"], ["lab", null], ["direct", null]]);
+  expect(await hostsUnder("teratron ssh ")).toEqual([["work", "10.0.0.1"], ["lab", null], ["direct", null]]);
 });
