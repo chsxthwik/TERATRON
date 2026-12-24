@@ -90,6 +90,40 @@ jobs:
         shell: bash
         run: cargo test --locked --no-fail-fast --target ${{ matrix.target }} -- --test-threads ${{ matrix.threads }}
 
+  app-lint:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          components: clippy, rustfmt
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: ${{ env.ZIG_VERSION }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app
+          key: app-lint
+          cache-bin: false
+      - run: cargo fmt -p teratron -- --check
+      - name: Linux build dependencies
+        timeout-minutes: 10
+        run: |
+          scripts/ci-apt \
+            pkg-config clang libclang-dev \
+            libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libvulkan-dev libfontconfig-dev libfreetype-dev
+      - run: cargo clippy --locked -p teratron -p teratron-shell -- -D warnings
+
   app-test:
     strategy:
       fail-fast: false
@@ -161,8 +195,8 @@ jobs:
         run: python3 -m unittest discover -s scripts -p test_distribution.py
 
   ci-ok:
-    needs: [core-lint, core-test, app-test]
+    needs: [core-lint, core-test, app-lint, app-test]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - run: '[ "${{ needs.core-lint.result }}" = success ] && [ "${{ needs.core-test.result }}" = success ] && [ "${{ needs.app-test.result }}" = success ]'
+      - run: '[ "${{ needs.core-lint.result }}" = success ] && [ "${{ needs.core-test.result }}" = success ] && [ "${{ needs.app-lint.result }}" = success ] && [ "${{ needs.app-test.result }}" = success ]'

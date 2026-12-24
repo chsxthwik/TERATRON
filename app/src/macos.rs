@@ -8,7 +8,9 @@ pub fn init(cx: &mut App) {
     cx.on_action(|_: &Hide, cx| cx.hide());
     cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
     cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
-    cx.on_action(|_: &Settings, _| crate::mods::request(crate::mods::Request::Run { name: "app.settings".into(), args: serde_json::Value::Null }));
+    cx.on_action(|_: &Settings, _| {
+        crate::mods::request(crate::mods::Request::Run { name: "app.settings".into(), args: serde_json::Value::Null })
+    });
     refresh_menus(cx);
 }
 
@@ -196,11 +198,16 @@ mod tests {
 
     #[test]
     fn clipboard_items_show_personal_keys() {
-        let keymap = Keymap::new(crate::keys::parse(r#"{"global":{"cmd-alt-c":"terminal.copy","cmd-alt-v":"terminal.paste"}}"#).unwrap());
+        let keymap = Keymap::new(
+            crate::keys::parse(r#"{"global":{"cmd-alt-c":"terminal.copy","cmd-alt-v":"terminal.paste"}}"#).unwrap(),
+        );
         let items = all(&menus(&[], None));
         for (title, shortcut) in [("Copy", "cmd-alt-c"), ("Paste", "cmd-alt-v")] {
             let (_, action) = items.iter().find(|(name, _)| name == title).unwrap();
-            assert_eq!(keymap.bindings_for_action(action.as_ref()).next().unwrap().keystrokes()[0], gpui::KeyBinding::new(shortcut, gpui::NoAction, None).keystrokes()[0]);
+            assert_eq!(
+                keymap.bindings_for_action(action.as_ref()).next().unwrap().keystrokes()[0],
+                gpui::KeyBinding::new(shortcut, gpui::NoAction, None).keystrokes()[0]
+            );
         }
     }
 

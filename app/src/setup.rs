@@ -5,6 +5,7 @@
 //! - too old (or missing a method the app calls): update it (`hc update`,
 //!   terminals kept);
 //! - a newer generation than this app speaks: update the app.
+//!
 //! Then the main window opens.
 
 use crate::hc::{Core, Mismatch};
@@ -15,7 +16,7 @@ use gpui::*;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-const ICON: &[u8] = include_bytes!("../assets/icons/teratron-ui-icon-clean.png");
+const ICON: &[u8] = include_bytes!("../assets/icons/teratron.png");
 #[cfg(not(windows))]
 const APP_INSTALL: &str = "curl -fsSL https://chsxthwik.github.io/TERATRON/app/install.sh | sh";
 #[cfg(windows)]
@@ -112,7 +113,13 @@ impl Setup {
     }
 
     /// Runs `work` off the UI thread, then `start` again (or shows the error).
-    fn run(&mut self, label: &'static str, work: fn() -> Result<Option<PathBuf>, String>, window: &mut Window, cx: &mut Context<Self>) {
+    fn run(
+        &mut self,
+        label: &'static str,
+        work: fn() -> Result<Option<PathBuf>, String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.state = State::Busy(label);
         cx.notify();
         cx.spawn_in(window, async move |this, cx| {
@@ -138,17 +145,30 @@ impl Setup {
     }
 
     fn update(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.run("Updating teratron-core… your terminals keep running.", || crate::core_bin::update().map(|_| None), window, cx);
+        self.run(
+            "Updating teratron-core… your terminals keep running.",
+            || crate::core_bin::update().map(|_| None),
+            window,
+            cx,
+        );
     }
 
     fn choose(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let paths = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: false, prompt: Some("Use this teratron-core".into()) });
+        let paths = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some("Use this teratron-core".into()),
+        });
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(paths))) = paths.await else { return };
             let Some(bin) = paths.into_iter().next() else { return };
             let _ = this.update_in(cx, |this, window, cx| {
                 if crate::core_bin::version(&bin).is_none() {
-                    this.state = State::Failed(format!("{} isn't teratron-core (it should answer `--version` with `hc …`)", bin.display()));
+                    this.state = State::Failed(format!(
+                        "{} isn't teratron-core (it should answer `--version` with `hc …`)",
+                        bin.display()
+                    ));
                     cx.notify();
                     return;
                 }
@@ -207,7 +227,9 @@ fn button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div>
         .text_size(px(14.0))
         .font_weight(FontWeight::SEMIBOLD)
         .when(primary, |d| d.bg(c("accent")).text_color(c("accent_foreground")).hover(|s| s.opacity(0.9)))
-        .when(!primary, |d| d.border_1().border_color(c("border")).text_color(c("foreground")).hover(|s| s.bg(c("raised"))))
+        .when(!primary, |d| {
+            d.border_1().border_color(c("border")).text_color(c("foreground")).hover(|s| s.bg(c("raised")))
+        })
         .child(label)
 }
 
@@ -219,17 +241,25 @@ impl Render for Setup {
             Need::Install => div()
                 .flex()
                 .gap(px(10.0))
-                .child(button("install", "Install it for me", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.install(w, cx)))))
-                .child(button("choose", "I have it somewhere…", false).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.choose(w, cx))))),
-            Need::Connect(_) => div().child(button("retry", "Retry", true).on_click(cx.listener(|this, _, w, cx| this.start(w, cx)))),
+                .child(
+                    button("install", "Install it for me", true)
+                        .when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.install(w, cx)))),
+                )
+                .child(
+                    button("choose", "I have it somewhere…", false)
+                        .when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.choose(w, cx)))),
+                ),
+            Need::Connect(_) => {
+                div().child(button("retry", "Retry", true).on_click(cx.listener(|this, _, w, cx| this.start(w, cx))))
+            }
             Need::Fix(Mismatch::Newer { .. }) => div()
                 .flex()
                 .gap(px(10.0))
                 .child(button("quit", "Quit", false).on_click(cx.listener(|_, _, _, cx| cx.quit()))),
-            Need::Fix(_) => div()
-                .flex()
-                .gap(px(10.0))
-                .child(button("update", "Update teratron-core", true).when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.update(w, cx))))),
+            Need::Fix(_) => div().flex().gap(px(10.0)).child(
+                button("update", "Update teratron-core", true)
+                    .when(!busy, |d| d.on_click(cx.listener(|this, _, w, cx| this.update(w, cx)))),
+            ),
         };
         div()
             .size_full()

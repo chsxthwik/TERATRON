@@ -10,7 +10,7 @@ cargo build --release
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 mkdir -p "$HOME/.local/bin" "$data/applications" "$data/icons/hicolor/scalable/apps"
 ln -sfn "$PWD/target/release/teratron" "$HOME/.local/bin/teratron"
-cp assets/icons/teratron-ui-icon-clean.svg "$data/icons/hicolor/scalable/apps/teratron.svg"
+cp assets/icons/teratron.svg "$data/icons/hicolor/scalable/apps/teratron.svg"
 cat > "$data/applications/teratron.desktop" <<EOF
 [Desktop Entry]
 Type=Application

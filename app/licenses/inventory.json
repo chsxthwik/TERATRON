@@ -202,7 +202,7 @@
     },
     {
       "name": "TERATRON logo artwork",
-      "source": "Drawn for TERATRON by QUANTUM (assets/icons/teratron-ui-icon-clean.svg). TERATRON 98 artwork is drawn by defaults/mods/win98/art/generate.ts, under the app's Apache-2.0 license.",
+      "source": "Drawn for TERATRON by QUANTUM (assets/icons/teratron.svg). TERATRON 98 artwork is drawn by defaults/mods/win98/art/generate.ts, under the app's Apache-2.0 license.",
       "files": [
         "LICENSE"
       ]

@@ -122,3 +122,7 @@ type_complexity = "allow"
 # Temporarily allow this until we can migrate to the new APIs.
 # https://github.com/longbridge/gpui-kit/pull/2149
 useless_conversion = "allow"
+
+[lints.rust]
+# gpui's action macros expand to a check for a target this compiler doesn't know.
+unexpected_cfgs = "allow"

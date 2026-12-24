@@ -10,7 +10,7 @@ publish = false
 
 [package]
 name = "teratron"
-version = "2.1.0"
+version = "2.2.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -98,6 +98,16 @@ taffy = { path = "vendor/taffy" }
 # object-returning functions (longbridge/quickjs-jit#38, TERATRON:).
 [patch."https://github.com/longbridge/quickjs-jit"]
 quickjs-jit-runtime = { path = "vendor/quickjs-jit-runtime" }
+
+[lints.rust]
+# gpui's action macros expand to a check for a target this compiler doesn't know.
+unexpected_cfgs = "allow"
+
+[lints.clippy]
+# Layouts hold a handful of these, so boxing the large one saves nothing.
+large_enum_variant = "allow"
+# Pointer and spawn calls name every value they take.
+too_many_arguments = "allow"
 
 # Optimized as one unit, without the symbol table: the Linux app went from
 # 99 MB to 64 MB. Panic messages still give file and line. Not panic =

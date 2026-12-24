@@ -1,5 +1,14 @@
 # TERATRON changelog
 
+## [2.2.0] - 2026-12-24
+
+### New
+- **A new icon.** A split window whose dividers draw a T, with its own drawing for each small size, so it stays sharp in the taskbar.
+
+### Fixed
+- TERATRON 98's splash screen, About box and Start menu banner still said SWARMUX.
+- Terminals use less memory for each drawn row, most of all with many colored backgrounds.
+
 ## [2.1.0] - 2026-12-22
 <!-- spotlight -->
 

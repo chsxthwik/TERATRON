@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">TERATRON</title>
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="#3DF28C"/>
+  <path d="M244 156H780A88 88 0 0 1 868 244V320A22 22 0 0 1 846 342H178A22 22 0 0 1 156 320V244A88 88 0 0 1 244 156ZM178 478H422A22 22 0 0 1 444 500V846A22 22 0 0 1 422 868H244A88 88 0 0 1 156 780V500A22 22 0 0 1 178 478ZM602 478H846A22 22 0 0 1 868 500V780A88 88 0 0 1 780 868H602A22 22 0 0 1 580 846V500A22 22 0 0 1 602 478Z" fill="#0b0d0e"/>
+</svg>

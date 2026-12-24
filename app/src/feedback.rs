@@ -28,12 +28,18 @@ pub fn draft(message: &str, email: &str, images: usize, from: &str, layout: &str
 }
 
 /// Where the form keeps the screenshots it shows (its data folder: `image()` reads from the app home).
-fn shots_dir() -> PathBuf { crate::mods::app_dir().join("data").join("frame-feedback") }
+fn shots_dir() -> PathBuf {
+    crate::mods::app_dir().join("data").join("frame-feedback")
+}
 
 fn sniff(bytes: &[u8]) -> Option<&'static str> {
-    if bytes.starts_with(b"\x89PNG\r\n\x1a\n") { Some("png") }
-    else if bytes.starts_with(&[0xff, 0xd8, 0xff]) { Some("jpg") }
-    else { None }
+    if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some("png")
+    } else if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
+        Some("jpg")
+    } else {
+        None
+    }
 }
 
 /// Keeps a pasted or picked image for the form: PNG or JPEG as is, any other
@@ -42,16 +48,20 @@ pub fn attach(bytes: &[u8]) -> Result<String, String> {
     let (bytes, ext) = match sniff(bytes) {
         Some(ext) => (bytes.to_vec(), ext),
         None => {
-            let img = image::load_from_memory(bytes).map_err(|_| "That isn't an image TERATRON can read.".to_owned())?;
+            let img =
+                image::load_from_memory(bytes).map_err(|_| "That isn't an image TERATRON can read.".to_owned())?;
             let mut png = std::io::Cursor::new(Vec::new());
             img.write_to(&mut png, image::ImageFormat::Png).map_err(|_| "Couldn't convert that image.".to_owned())?;
             (png.into_inner(), "png")
         }
     };
-    if bytes.len() > MAX_IMAGE_BYTES { return Err("That image is over 5 MB.".into()); }
+    if bytes.len() > MAX_IMAGE_BYTES {
+        return Err("That image is over 5 MB.".into());
+    }
     let dir = shots_dir();
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or_default();
+    let stamp =
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or_default();
     let name = format!("shot-{stamp}.{ext}");
     std::fs::write(dir.join(&name), bytes).map_err(|e| e.to_string())?;
     Ok(format!("data/frame-feedback/{name}"))
@@ -59,44 +69,59 @@ pub fn attach(bytes: &[u8]) -> Result<String, String> {
 
 /// Picker and external drops share the same conversion and size limits.
 pub fn attach_files(paths: &[PathBuf]) -> Vec<Value> {
-    paths.iter().take(MAX_IMAGES).map(|p| {
-        match std::fs::read(p) {
+    paths
+        .iter()
+        .take(MAX_IMAGES)
+        .map(|p| match std::fs::read(p) {
             Ok(bytes) => match attach(&bytes) {
                 Ok(path) => json!({ "path": path }),
                 Err(error) => json!({ "error": error }),
             },
             Err(_) => json!({ "error": "Couldn't read that file." }),
-        }
-    }).collect()
+        })
+        .collect()
 }
 
 /// Drops the form's screenshots (a new form starts empty; a sent one is done with them).
 pub fn clear_shots() {
     let Ok(entries) = std::fs::read_dir(shots_dir()) else { return };
     for e in entries.flatten() {
-        if e.file_name().to_string_lossy().starts_with("shot-") { let _ = std::fs::remove_file(e.path()); }
+        if e.file_name().to_string_lossy().starts_with("shot-") {
+            let _ = std::fs::remove_file(e.path());
+        }
     }
 }
 
 /// A path `attach` returned, checked again before it leaves the machine.
 fn shot_file(rel: &str) -> Result<PathBuf, String> {
-    let name = rel.strip_prefix("data/frame-feedback/").filter(|n| n.starts_with("shot-") && !n.contains(['/', '\\']))
+    let name = rel
+        .strip_prefix("data/frame-feedback/")
+        .filter(|n| n.starts_with("shot-") && !n.contains(['/', '\\']))
         .ok_or("Unknown screenshot.")?;
     let path = shots_dir().join(name);
     let bytes = std::fs::read(&path).map_err(|_| "A screenshot is gone. Remove it and add it again.".to_owned())?;
-    if bytes.len() > MAX_IMAGE_BYTES || sniff(&bytes).is_none() { return Err("A screenshot isn't a PNG or JPEG under 5 MB.".into()); }
+    if bytes.len() > MAX_IMAGE_BYTES || sniff(&bytes).is_none() {
+        return Err("A screenshot isn't a PNG or JPEG under 5 MB.".into());
+    }
     Ok(path)
 }
 
-pub fn available() -> bool { true }
+pub fn available() -> bool {
+    true
+}
 
 fn validate(body: &Value) -> Result<(), String> {
     let message = body["message"].as_str().unwrap_or_default();
-    if message.is_empty() { return Err("Write a message first.".into()); }
-    if message.encode_utf16().count() > 4000 { return Err("Keep the message to 4000 characters.".into()); }
+    if message.is_empty() {
+        return Err("Write a message first.".into());
+    }
+    if message.encode_utf16().count() > 4000 {
+        return Err("Keep the message to 4000 characters.".into());
+    }
     if let Some(email) = body["email"].as_str() {
         let valid = email.split_once('@').is_some_and(|(local, domain)| {
-            !local.is_empty() && domain.split_once('.').is_some_and(|(a, b)| !a.is_empty() && !b.is_empty())
+            !local.is_empty()
+                && domain.split_once('.').is_some_and(|(a, b)| !a.is_empty() && !b.is_empty())
                 && !domain.contains('@')
         });
         if email.len() > 254 || !valid || email.chars().any(char::is_whitespace) {
@@ -125,19 +150,30 @@ fn issue_url(body: &Value) -> String {
     let title: String = message.lines().next().unwrap_or_default().chars().take(80).collect();
     let mut text = format!("{message}\n\n---\n");
     text += &format!("- from: {}\n", body["from"].as_str().unwrap_or("person"));
-    text += &format!("- app: {} ({} {})\n", body["app"]["version"].as_str().unwrap_or("?"), body["app"]["os"].as_str().unwrap_or("?"), body["app"]["arch"].as_str().unwrap_or("?"));
+    text += &format!(
+        "- app: {} ({} {})\n",
+        body["app"]["version"].as_str().unwrap_or("?"),
+        body["app"]["os"].as_str().unwrap_or("?"),
+        body["app"]["arch"].as_str().unwrap_or("?")
+    );
     text += &format!("- core: {}\n", body["core"]["version"].as_str().unwrap_or("not found"));
     text += &format!("- layout: {}\n", body["layout"].as_str().unwrap_or("other"));
-    if let Some(email) = body["email"].as_str() { text += &format!("- contact: {email}\n"); }
-    if body["images"].as_u64().unwrap_or(0) > 0 { text += "\n(Drag the screenshots from the folder that opened into this issue.)\n"; }
+    if let Some(email) = body["email"].as_str() {
+        text += &format!("- contact: {email}\n");
+    }
+    if body["images"].as_u64().unwrap_or(0) > 0 {
+        text += "\n(Drag the screenshots from the folder that opened into this issue.)\n";
+    }
     format!("{ISSUES}?title={}&body={}", encode(&title), encode(&text))
 }
 
 fn encode(s: &str) -> String {
-    s.bytes().map(|b| match b {
-        b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
-        _ => format!("%{b:02X}"),
-    }).collect()
+    s.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -173,7 +209,9 @@ mod tests {
     #[test]
     fn issue_link_is_encoded() {
         let url = issue_url(&draft("tabs vanish & more", "", 0, "person", "main"));
-        assert!(url.starts_with("https://github.com/chsxthwik/TERATRON/issues/new?title=tabs%20vanish%20%26%20more&body="));
+        assert!(
+            url.starts_with("https://github.com/chsxthwik/TERATRON/issues/new?title=tabs%20vanish%20%26%20more&body=")
+        );
         assert!(!url.contains(' '));
     }
 }

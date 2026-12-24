@@ -32,7 +32,8 @@ const glyph:Record<string,string[]>={
  '9':['.KKK.','K...K','K...K','.KKKK','....K','...K.','.KK..'],
  '8':['.KKK.','K...K','K...K','.KKK.','K...K','K...K','.KKK.']};
 function text(p:Pix,s:string,x:number,y:number,c='K',scale=1){for(const ch of s){const rows=glyph[ch];if(!rows){x+=3*scale;continue;}rows.forEach((r,j)=>[...r].forEach((a,i)=>{if(a==='K')p.rect(x+i*scale,y+j*scale,scale,scale,c);}));x+=(rows[0].length+1)*scale;}}
-function logo(p:Pix){const G='#3DF28C',M='#3DF28Ccc',D='#3DF28C88',k=p.w===16?1:2;p.line(1*k,4*k,4*k,7*k,G,2*k);p.line(4*k,7*k,1*k,10*k,G,2*k);p.rect(6*k,10*k,4*k,2*k,G);p.rect(12*k,2*k,3*k,3*k,G);p.rect(13*k,7*k,2*k,2*k,M);p.rect(12*k,11*k,2*k,2*k,D);}
+// A split window whose dividers draw a T. u is the size of one pixel of the 16 px mark.
+function logo(p:Pix,x=0,y=0,u=p.w===16?1:2){const G='#3DF28C',D='#0b0d0e';p.rect(x+u,y,14*u,16*u,G);p.rect(x,y+u,16*u,14*u,G);p.rect(x+2*u,y+2*u,12*u,3*u,D);p.rect(x+2*u,y+7*u,5*u,7*u,D);p.rect(x+9*u,y+7*u,5*u,7*u,D);}
 function icon(name:string,n:number){const p=new Pix(n),z=n===32?2:1;
  // Both sizes are rasterized on their own pixel grid, with size-specific margins and detail.
  const r=(x:number,y:number,w:number,h:number,c:string)=>p.rect(x*z,y*z,w*z,h*z,c);
@@ -53,7 +54,7 @@ function icon(name:string,n:number){const p=new Pix(n),z=n===32?2:1;
  case 'display':monitor(true);break;
  case 'shutdown':monitor();ell(12,4,3,3,'Y');ell(13,3,2,2,'n');break;
  case 'network':globe();box(0,7,7,6);r(1,8,5,3,'n');r(2,13,3,1,'s');box(9,9,6,5);r(10,10,4,2,'a');ln(4,15,12,15,'K');break;
- case 'update':globe();{const q=new Pix(16);logo(q);for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(q.a[y][x])p.dot(Math.round(x*z*.65+5*z),Math.round(y*z*.65+4*z),q.a[y][x]);}break;
+ case 'update':globe();if(z===2)logo(p,15,15,1);else{const q=new Pix(16);logo(q);for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(q.a[y][x])p.dot(Math.round(x*z*.65+5*z),Math.round(y*z*.65+4*z),q.a[y][x]);}break;
  case 'bin':ell(8,4,5,2,'K');poly([[3,4],[13,4],[11,14],[5,14]],'s');poly([[4,5],[12,5],[10,13],[6,13]],'l');for(let y=6;y<13;y+=2)for(let x=5;x<12;x+=2)r(x,y,0.5,1,'s');ell(8,3,5,2,'W');ell(8,3,4,1,'s');break;
  case 'dos':box(0,2,16,12);r(1,3,14,1,'n');r(2,5,12,7,'K');text(p,'C:>',3*z,6*z,'W',1);break;
  case 'mines':ln(1,1,14,14,'K');ln(1,14,14,1,'K');ln(0,8,15,8,'K');ln(8,0,8,15,'K');ell(8,8,5,5,'K');r(5,5,2,2,'W');r(10,10,1,1,'s');break;
@@ -109,12 +110,12 @@ const controls:Record<string,string[]>={
  'arrow-down':['KKKKKKK','.KKKKK.','..KKK..','...K...'],
  'check':['.......','.....KK','....KK.','K..KK..','KKKK...','.KK....','.......']};
 for(const [name,rows]of Object.entries(controls)){const p=new Pix(rows[0].length,rows.length);p.ascii(rows);writeFileSync(`${base}/icons/${name}.svg`,p.svg(true));}
-function cmd(args:string[]){const s=spawnSync('magick',args,{stdio:'inherit'});if(s.status)throw Error('magick failed');}
+function cmd(args:string[]){const s=spawnSync('magick',args,{stdio:'inherit'});if(s.status!==0)throw Error('magick failed or is not installed');}
 const regular=fileURLToPath(new URL('../fonts/PixelatedMSSansSerif-Regular.ttf',import.meta.url)),bold=fileURLToPath(new URL('../fonts/PixelatedMSSansSerif-Bold.ttf',import.meta.url));
 // Pixel lettering is rendered before rotation so the banner remains sharp.
 cmd(['-size','110x21','xc:none','+antialias','-font',bold,'-pointsize','16','-fill','white','-annotate','+2+17','TERATRON','-rotate','-90',`${base}/img/banner.png`]);
 cmd([`${base}/img/banner.png`,'-filter','point','-resize','200%',`${base}/img/banner@2x.png`]);
-const largeLogo=new Pix(48,32);largeLogo.rect(0,0,48,32,'#0b0d0e');largeLogo.line(9,8,15,14,'#3DF28C',3);largeLogo.line(15,14,9,20,'#3DF28C',3);largeLogo.rect(19,20,8,3,'#3DF28C');largeLogo.rect(32,5,5,5,'#3DF28C');largeLogo.rect(37,13,4,4,'#3DF28Ccc');largeLogo.rect(32,21,3,3,'#3DF28C88');writeFileSync(`${art}/logo.svg`,largeLogo.svg());
+const largeLogo=new Pix(48,32);logo(largeLogo,8,0,2);writeFileSync(`${art}/logo.svg`,largeLogo.svg());
 cmd(['-size','356x80','gradient:white-#a4d2ee','(','-background','none',`${art}/logo.svg`,'-filter','point','-resize','96x64',')','-geometry','+12+8','-composite','+antialias','-font',bold,'-pointsize','32','-fill','black','-annotate','+117+51','TERATRON','-font',regular,'-pointsize','32','-annotate','+312+51','98',`${base}/img/about.png`]);
 // Seeded low-frequency fractal noise supplies a soft cloud bank, with no downloaded artwork.
 cmd(['-seed','98','-size','640x400','plasma:fractal','-colorspace','gray','-blur','0x6','-auto-level','-level','8%,80%','-colorspace','sRGB','+level-colors','#4b94d3,#ffffff','-resize','1280x800',`${base}/img/clouds.png`]);

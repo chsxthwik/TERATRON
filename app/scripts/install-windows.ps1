@@ -48,7 +48,7 @@ try {
     cargo build --release --locked --target-dir target
     if ($LASTEXITCODE) { throw "TERATRON build failed (exit $LASTEXITCODE)." }
     $dir = Join-Path $env:LOCALAPPDATA "Programs\teratron"
-    Install-TeratronAppFiles "target\release\teratron.exe" "assets\icons\teratron-ui-icon-clean.svg" $dir
+    Install-TeratronAppFiles "target\release\teratron.exe" "assets\icons\teratron.svg" $dir
 } finally {
     Pop-Location
 }

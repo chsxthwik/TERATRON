@@ -59,13 +59,21 @@ fn path_for_core(path: &std::ffi::OsStr, bin: &Path, hc_names: &[String]) -> Opt
     let stop = dirs.iter().position(|d| d.is_relative() || !hcs_in(d).is_empty());
     if let Some(d) = stop.map(|i| &dirs[i])
         && d.is_absolute()
-        && (d == dir || bin.canonicalize().is_ok_and(|core| hcs_in(d).iter().all(|hc| hc.canonicalize().is_ok_and(|hc| hc == core))))
+        && (d == dir
+            || bin
+                .canonicalize()
+                .is_ok_and(|core| hcs_in(d).iter().all(|hc| hc.canonicalize().is_ok_and(|hc| hc == core))))
     {
         return None;
     }
     let (before, after) = dirs.split_at(stop.unwrap_or(0));
     let others = |d: &&PathBuf| *d != dir;
-    let dirs = before.iter().filter(others).map(PathBuf::as_path).chain([dir]).chain(after.iter().filter(others).map(PathBuf::as_path));
+    let dirs = before
+        .iter()
+        .filter(others)
+        .map(PathBuf::as_path)
+        .chain([dir])
+        .chain(after.iter().filter(others).map(PathBuf::as_path));
     std::env::join_paths(dirs).ok()
 }
 
@@ -97,7 +105,11 @@ pub fn fill_path() {
 }
 
 #[cfg(any(target_os = "macos", test))]
-fn merged_path(login: Option<&std::ffi::OsStr>, usual: &[PathBuf], current: &std::ffi::OsStr) -> Option<std::ffi::OsString> {
+fn merged_path(
+    login: Option<&std::ffi::OsStr>,
+    usual: &[PathBuf],
+    current: &std::ffi::OsStr,
+) -> Option<std::ffi::OsString> {
     let mut dirs: Vec<PathBuf> = login.map(|path| dirs_on(path).collect()).unwrap_or_default();
     dirs.extend_from_slice(usual);
     dirs.extend(dirs_on(current));
@@ -211,7 +223,8 @@ fn login_path_answer(out: &str) -> Option<std::ffi::OsString> {
 /// Installs the core's latest release with its own installer (into
 /// ~/.local/bin, or HC_INSTALL_DIR), then finds it. Err: what went wrong.
 pub fn install() -> Result<PathBuf, String> {
-    let releases = std::env::var("TERATRON_RELEASES_URL").unwrap_or_else(|_| "https://chsxthwik.github.io/TERATRON".into());
+    let releases =
+        std::env::var("TERATRON_RELEASES_URL").unwrap_or_else(|_| "https://chsxthwik.github.io/TERATRON".into());
     let mut cmd = if cfg!(windows) {
         let mut c = crate::spawn::command("powershell");
         c.args(["-NoProfile", "-Command", &format!("irm {releases}/core/install.ps1 | iex")]);
@@ -227,13 +240,9 @@ pub fn install() -> Result<PathBuf, String> {
         return Err(if err.is_empty() { "the installer failed".into() } else { err });
     }
     let home = crate::mods::home();
-    let dir = std::env::var_os("HC_INSTALL_DIR").map(PathBuf::from).unwrap_or_else(|| {
-        if cfg!(windows) {
-            usual_dirs(&home).remove(0)
-        } else {
-            home.join(".local/bin")
-        }
-    });
+    let dir = std::env::var_os("HC_INSTALL_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| if cfg!(windows) { usual_dirs(&home).remove(0) } else { home.join(".local/bin") });
     let bin = dir.join(format!("teratron-core{}", std::env::consts::EXE_SUFFIX));
     version(&bin).map(|_| bin).ok_or_else(|| "installed, but teratron-core doesn't run".into())
 }
@@ -273,14 +282,17 @@ const BUNDLE_INSTALL_SCRIPT: &str = "installer=$(curl -fsSL \"$1/core/install.sh
 fn bundle_completion_path(bin: &Path, home: &Path) -> bool {
     bin.starts_with(home)
         && !bin.ends_with("Contents/MacOS/teratron-core")
-        && !["/Cellar/", "/nix/store/", "/mise/installs/"]
-            .iter().any(|marker| bin.to_string_lossy().contains(marker))
+        && !["/Cellar/", "/nix/store/", "/mise/installs/"].iter().any(|marker| bin.to_string_lossy().contains(marker))
 }
 
 #[cfg(any(target_os = "macos", all(test, unix)))]
 fn bundle_completion_writable(bin: &Path) -> bool {
     bin.parent().is_some_and(|dir| {
-        Command::new("/bin/sh").args(["-c", "test -w \"$1\"", "sh"]).arg(dir).status().is_ok_and(|status| status.success())
+        Command::new("/bin/sh")
+            .args(["-c", "test -w \"$1\"", "sh"])
+            .arg(dir)
+            .status()
+            .is_ok_and(|status| status.success())
     })
 }
 
@@ -300,14 +312,10 @@ fn ensure_core_bundle(version: &str) -> Result<(), String> {
     if !official {
         return Ok(());
     }
-    let releases = std::env::var("TERATRON_RELEASES_URL").unwrap_or_else(|_| "https://chsxthwik.github.io/TERATRON".into());
+    let releases =
+        std::env::var("TERATRON_RELEASES_URL").unwrap_or_else(|_| "https://chsxthwik.github.io/TERATRON".into());
     let mut cmd = crate::spawn::command("sh");
-    cmd.args([
-        "-c",
-        BUNDLE_INSTALL_SCRIPT,
-        "sh",
-        &releases,
-    ]);
+    cmd.args(["-c", BUNDLE_INSTALL_SCRIPT, "sh", &releases]);
     cmd.env("HC_BUNDLE_ONLY", "1");
     if let Some(v) = version.strip_prefix("hc ") {
         cmd.env("HC_VERSION", v);
@@ -317,15 +325,8 @@ fn ensure_core_bundle(version: &str) -> Result<(), String> {
     {
         cmd.env("HC_INSTALL_DIR", dir);
     }
-    let out = cmd
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|e| format!("cannot finish core bundle installation: {e}"))?;
-    if out.status.success() {
-        Ok(())
-    } else {
-        Err(String::from_utf8_lossy(&out.stderr).trim().to_owned())
-    }
+    let out = cmd.stdin(Stdio::null()).output().map_err(|e| format!("cannot finish core bundle installation: {e}"))?;
+    if out.status.success() { Ok(()) } else { Err(String::from_utf8_lossy(&out.stderr).trim().to_owned()) }
 }
 
 #[cfg(test)]
@@ -334,12 +335,24 @@ mod tests {
 
     #[test]
     fn a_login_shell_answer_is_the_path_inside_the_frame() {
-        for path in ["/opt/homebrew/bin:/usr/bin::/bin", ".:/custom/agents/bin:/usr/bin", "~/bin:/opt/$x/bin:bin", ":/usr/bin:", ":"] {
+        for path in [
+            "/opt/homebrew/bin:/usr/bin::/bin",
+            ".:/custom/agents/bin:/usr/bin",
+            "~/bin:/opt/$x/bin:bin",
+            ":/usr/bin:",
+            ":",
+        ] {
             let framed = format!("Welcome!\nteratron-path[{path}]teratron-path\nbye\n");
             assert_eq!(login_path_answer(&framed).as_deref(), Some(std::ffi::OsStr::new(path)), "{path:?}");
         }
         // What nushell answers, a shell that printed nothing, and an unexpanded PATH.
-        for garbage in ["Error: nu::parser::missing_flag_param", "", "/usr/bin:/bin", "teratron-path[]teratron-path", "teratron-path[$PATH]teratron-path"] {
+        for garbage in [
+            "Error: nu::parser::missing_flag_param",
+            "",
+            "/usr/bin:/bin",
+            "teratron-path[]teratron-path",
+            "teratron-path[$PATH]teratron-path",
+        ] {
             assert_eq!(login_path_answer(garbage), None, "{garbage:?}");
         }
     }
@@ -361,9 +374,20 @@ mod tests {
         const CHILD: &str = "TERATRON_TEST_RESELECT_CORE";
         if std::env::var_os(CHILD).is_none() {
             let output = Command::new(std::env::current_exe().unwrap())
-                .args(["--exact", "core_bin::tests::setup_can_replace_an_unusable_core_before_reconnecting", "--nocapture"])
-                .env(CHILD, "1").output().unwrap();
-            assert!(output.status.success(), "{}\n{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+                .args([
+                    "--exact",
+                    "core_bin::tests::setup_can_replace_an_unusable_core_before_reconnecting",
+                    "--nocapture",
+                ])
+                .env(CHILD, "1")
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "{}\n{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
             return;
         }
         use std::os::unix::fs::PermissionsExt;
@@ -393,9 +417,15 @@ mod tests {
         let current = std::env::join_paths(["/usr/bin", "/bin"]).unwrap();
         let login = std::env::join_paths(["/custom/bin", "/opt/homebrew/bin", "/usr/bin"]).unwrap();
         let merged = merged_path(Some(&login), &usual, &current).unwrap();
-        assert_eq!(std::env::split_paths(&merged).collect::<Vec<_>>(), ["/custom/bin", "/opt/homebrew/bin", "/usr/bin", "/home/test/.local/bin", "/bin"].map(PathBuf::from));
+        assert_eq!(
+            std::env::split_paths(&merged).collect::<Vec<_>>(),
+            ["/custom/bin", "/opt/homebrew/bin", "/usr/bin", "/home/test/.local/bin", "/bin"].map(PathBuf::from)
+        );
         let fallback = merged_path(None, &usual, &current).unwrap();
-        assert_eq!(std::env::split_paths(&fallback).collect::<Vec<_>>(), ["/home/test/.local/bin", "/opt/homebrew/bin", "/usr/bin", "/bin"].map(PathBuf::from));
+        assert_eq!(
+            std::env::split_paths(&fallback).collect::<Vec<_>>(),
+            ["/home/test/.local/bin", "/opt/homebrew/bin", "/usr/bin", "/bin"].map(PathBuf::from)
+        );
     }
 
     #[cfg(unix)]
@@ -432,7 +462,8 @@ mod tests {
             let out = Command::new("sh")
                 .args(["-c", &format!("curl() {{ printf '%s\\n' \"$INSTALLER\"; }}; {BUNDLE_INSTALL_SCRIPT}")])
                 .env("INSTALLER", installer)
-                .output().unwrap();
+                .output()
+                .unwrap();
             assert!(out.status.success());
             assert_eq!(String::from_utf8(out.stdout).unwrap(), expected);
         }
@@ -492,7 +523,10 @@ mod tests {
 
     #[test]
     fn windows_counts_every_pathext_hc_and_powershell_scripts() {
-        assert_eq!(pathext_names(".COM;.EXE;.BAT;.CMD;.PY"), ["hc.com", "hc.exe", "hc.bat", "hc.cmd", "hc.py", "hc.ps1"]);
+        assert_eq!(
+            pathext_names(".COM;.EXE;.BAT;.CMD;.PY"),
+            ["hc.com", "hc.exe", "hc.bat", "hc.cmd", "hc.py", "hc.ps1"]
+        );
         assert_eq!(pathext_names(""), ["hc.com", "hc.exe", "hc.bat", "hc.cmd", "hc.ps1"]);
     }
 
@@ -522,7 +556,10 @@ mod tests {
         let path = path_of(&root, &["links", "core"]);
         assert_eq!(path_for_core(&path, &core_in(&root, "core"), &pathext_names("")), None);
         std::fs::write(root.join("links/hc.ps1"), "").unwrap();
-        assert_eq!(path_for_core(&path, &core_in(&root, "core"), &pathext_names("")), Some(path_of(&root, &["core", "links"])));
+        assert_eq!(
+            path_for_core(&path, &core_in(&root, "core"), &pathext_names("")),
+            Some(path_of(&root, &["core", "links"]))
+        );
     }
 
     /// `""` and `tools` are a different folder in each pane, so either may hold another `hc`.
@@ -531,7 +568,11 @@ mod tests {
         let root = bin_dirs("relative", &[("wrappers", &["sudo"]), ("core", &["teratron-core", "hc"])]);
         let path_with = |dirs: [&Path; 4]| std::env::join_paths(dirs).unwrap();
         let (wrappers, core) = (root.join("wrappers"), root.join("core"));
-        let path = path_for_core(&path_with([&wrappers, "".as_ref(), "tools".as_ref(), &core]), &core_in(&root, "core"), &hc_names());
+        let path = path_for_core(
+            &path_with([&wrappers, "".as_ref(), "tools".as_ref(), &core]),
+            &core_in(&root, "core"),
+            &hc_names(),
+        );
         assert_eq!(path, Some(path_with([&wrappers, &core, "".as_ref(), "tools".as_ref()])));
     }
 

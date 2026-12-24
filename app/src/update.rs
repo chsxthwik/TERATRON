@@ -91,7 +91,8 @@ pub struct CoreInfo {
     pub error: Option<String>,
 }
 
-static CORE: Mutex<CoreInfo> = Mutex::new(CoreInfo { version: None, managed: None, ready: None, updating: false, error: None });
+static CORE: Mutex<CoreInfo> =
+    Mutex::new(CoreInfo { version: None, managed: None, ready: None, updating: false, error: None });
 /// When the last check succeeded (unix seconds); a failed check clears it.
 static CHECKED: Mutex<Option<u64>> = Mutex::new(None);
 /// "Check now" wakes the checker early.
@@ -190,7 +191,8 @@ pub fn start() {
                 wait = RETRY;
                 succeeded = false;
             }
-            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            let now =
+                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
             *CHECKED.lock().unwrap() = checked_at(succeeded, now);
             CHECKING.store(false, Ordering::Relaxed);
             sleep(wait);
@@ -223,7 +225,12 @@ fn latest_core() -> Result<CoreRelease, String> {
     serde_json::from_str(&text).map_err(|e| format!("core/latest.json: {e}"))
 }
 
-fn after_update_target<'a>(have: &str, latest: Option<&'a CoreRelease>, generation: u64, core_min: &'a str) -> Option<&'a str> {
+fn after_update_target<'a>(
+    have: &str,
+    latest: Option<&'a CoreRelease>,
+    generation: u64,
+    core_min: &'a str,
+) -> Option<&'a str> {
     if newer("0.1.5", have) {
         return None;
     }
@@ -300,7 +307,8 @@ fn check_from(root: &Path, releases: &str) -> Result<Option<String>, String> {
         let _ = std::fs::remove_dir_all(&staged);
         std::fs::rename(&unpacked, &staged).map_err(|e| format!("{}: {e}", staged.display()))?;
         // Outside the bundle: writing a receipt must not change its signature.
-        std::fs::write(beside(root, ".new.json"), serde_json::json!({ "version": version }).to_string()).map_err(|e| e.to_string())
+        std::fs::write(beside(root, ".new.json"), serde_json::json!({ "version": version }).to_string())
+            .map_err(|e| e.to_string())
     });
     let _ = std::fs::remove_dir_all(&work);
     result.map(|()| Some(version.to_owned()))
@@ -318,7 +326,8 @@ fn unpack(url: &str, sha: &str, work: &Path) -> Result<PathBuf, String> {
     let app = work.join(PACKED);
     if cfg!(target_os = "macos") {
         // Authority is absent at -dv, even for a Developer ID release.
-        let signature = Command::new("/usr/bin/codesign").arg("-dvv").arg(&app).output().map_err(|e| format!("codesign: {e}"))?;
+        let signature =
+            Command::new("/usr/bin/codesign").arg("-dvv").arg(&app).output().map_err(|e| format!("codesign: {e}"))?;
         prepare_macos_bundle(&app, &signature)?;
     }
     Ok(app)
@@ -332,7 +341,10 @@ fn prepare_macos_bundle(app: &Path, signature: &std::process::Output) -> Result<
         let home = std::env::var("HOME").unwrap_or_default();
         let path = format!("{home}/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin");
         let plist = app.join("Contents/Info.plist");
-        run(Command::new("/usr/libexec/PlistBuddy").arg("-c").arg(format!("Add :LSEnvironment:PATH string {path}")).arg(&plist))?;
+        run(Command::new("/usr/libexec/PlistBuddy")
+            .arg("-c")
+            .arg(format!("Add :LSEnvironment:PATH string {path}"))
+            .arg(&plist))?;
         run(Command::new("/usr/bin/codesign").args(["--force", "--sign", "-"]).arg(app))?;
     }
     Ok(())
@@ -365,7 +377,11 @@ pub(crate) fn sha256(bytes: &[u8]) -> String {
 }
 
 fn curl_text(url: &str) -> Result<String, String> {
-    let out = crate::spawn::command(system("curl")).args(["-fsSL", "--max-time", "30", url]).stdin(Stdio::null()).output().map_err(|e| format!("curl: {e}"))?;
+    let out = crate::spawn::command(system("curl"))
+        .args(["-fsSL", "--max-time", "30", url])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| format!("curl: {e}"))?;
     if !out.status.success() {
         return Err(format!("{url}: {}", String::from_utf8_lossy(&out.stderr).trim()));
     }
@@ -391,7 +407,8 @@ fn exe_in(app: &Path) -> PathBuf {
 
 /// What `teratron --version` says in this folder or bundle (`0.2.0`).
 fn version_of(app: &Path) -> Option<String> {
-    let out = crate::spawn::command(exe_in(app)).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+    let out =
+        crate::spawn::command(exe_in(app)).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout);
     if !out.status.success() {
         return None;
@@ -402,7 +419,8 @@ fn version_of(app: &Path) -> Option<String> {
 /// `a` is a later version than `b` (semver; `0.2.0-rc.1` comes before `0.2.0`).
 pub(crate) fn newer(a: &str, b: &str) -> bool {
     fn parts(v: &str) -> (Vec<u64>, Option<&str>) {
-        let (core, pre) = v.trim_start_matches('v').split_once('-').map_or((v.trim_start_matches('v'), None), |(c, p)| (c, Some(p)));
+        let (core, pre) =
+            v.trim_start_matches('v').split_once('-').map_or((v.trim_start_matches('v'), None), |(c, p)| (c, Some(p)));
         (core.split('.').map(|n| n.parse().unwrap_or(0)).collect(), pre)
     }
     let ((ca, pa), (cb, pb)) = (parts(a), parts(b));
@@ -421,7 +439,9 @@ pub(crate) fn newer(a: &str, b: &str) -> bool {
 fn staged_version(root: &Path) -> Option<String> {
     let staged = beside(root, ".new");
     let receipt = beside(root, ".new.json");
-    let version = std::fs::read(&receipt).ok().and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+    let version = std::fs::read(&receipt)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
         .and_then(|value| value["version"].as_str().map(str::to_owned));
     let version = version?;
     if version_of(&staged).as_deref() != Some(&version) {
@@ -471,7 +491,9 @@ pub fn apply_on_startup() -> bool {
     }
     let Some(root) = checks_app() else { return false };
     let staged = staged_version(&root);
-    let Some(version) = startup_target(env!("CARGO_PKG_VERSION"), staged.as_deref(), expected.as_deref()) else { return false };
+    let Some(version) = startup_target(env!("CARGO_PKG_VERSION"), staged.as_deref(), expected.as_deref()) else {
+        return false;
+    };
     if swap(&root).is_err() {
         return false;
     }
@@ -485,7 +507,9 @@ pub fn apply_on_startup() -> bool {
 pub fn apply() -> std::io::Result<bool> {
     let Some(root) = root() else { return Ok(false) };
     let staged = staged_version(&root);
-    if ready().as_deref() != staged.as_deref() || !staged.as_deref().is_some_and(|version| newer(version, env!("CARGO_PKG_VERSION"))) {
+    if ready().as_deref() != staged.as_deref()
+        || !staged.as_deref().is_some_and(|version| newer(version, env!("CARGO_PKG_VERSION")))
+    {
         return Ok(false);
     }
     swap(&root).map(|()| true)
@@ -521,7 +545,8 @@ pub fn relaunch() {
 fn relaunch_expected(expected: Option<&str>) -> bool {
     let Some(root) = root() else { return false };
     let exe = exe_in(&root).to_string_lossy().replace('\'', "''");
-    let script = format!("Wait-Process -Id {} -ErrorAction SilentlyContinue; Start-Process '{exe}'", std::process::id());
+    let script =
+        format!("Wait-Process -Id {} -ErrorAction SilentlyContinue; Start-Process '{exe}'", std::process::id());
     let mut command = crate::spawn::command("powershell");
     if let Some(expected) = expected {
         command.env("TERATRON_UPDATE_EXPECTED", expected);
@@ -599,7 +624,12 @@ pub fn after_update(connected: std::sync::Arc<crate::hc::Core>) {
         let have = crate::core_bin::version(&crate::core_bin::path()).unwrap_or_default();
         CORE.lock().unwrap().updating = true;
         let latest = latest_core().map_err(|e| tracing::warn!("core release check after app update: {e}")).ok();
-        let target = after_update_target(have.trim_start_matches("hc "), latest.as_ref(), crate::hc::GENERATION, crate::hc::core_min());
+        let target = after_update_target(
+            have.trim_start_matches("hc "),
+            latest.as_ref(),
+            crate::hc::GENERATION,
+            crate::hc::core_min(),
+        );
         let result = crate::core_bin::update_to(target);
         let mut core = CORE.lock().unwrap();
         core.updating = false;
@@ -647,12 +677,22 @@ mod tests {
             std::fs::create_dir_all(root.join("core")).unwrap();
             std::fs::write(root.join("core/latest.json"), r#"{"version":"0.1.20","generation":1}"#).unwrap();
             let output = Command::new(std::env::current_exe().unwrap())
-                .args(["--exact", "update::tests::managed_cores_report_new_releases_without_running_updates", "--nocapture"])
+                .args([
+                    "--exact",
+                    "update::tests::managed_cores_report_new_releases_without_running_updates",
+                    "--nocapture",
+                ])
                 .env(CHILD, "1")
                 .env("TERATRON_RELEASES_URL", format!("file://{}", root.display()))
-                .output().unwrap();
+                .output()
+                .unwrap();
             std::fs::remove_dir_all(root).unwrap();
-            assert!(output.status.success(), "{}\n{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+            assert!(
+                output.status.success(),
+                "{}\n{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
             return;
         }
         crate::core_bin::use_core(PathBuf::from("/nonexistent/teratron-core"));
@@ -668,7 +708,10 @@ mod tests {
             assert!(state.error.is_none());
             assert_eq!(state.ready.as_deref(), Some("0.1.20"));
             assert!(after_update_managed(Ok(serde_json::json!({"version":"0.1.18", "installed_by":manager}))));
-            assert!(!after_update_managed(Err("connection closed".into())), "a failed ownership lookup must still attempt the update");
+            assert!(
+                !after_update_managed(Err("connection closed".into())),
+                "a failed ownership lookup must still attempt the update"
+            );
         }
         assert!(!after_update_managed(Ok(serde_json::json!({"version":"0.1.18", "installed_by":null}))));
     }
@@ -695,7 +738,12 @@ mod tests {
                 assert!(request.starts_with(b"GET /app/latest.json HTTP/1.1\r\n"));
                 if recover {
                     let body = format!(r#"{{"version":"{}"}}"#, env!("CARGO_PKG_VERSION"));
-                    write!(stream, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+                    write!(
+                        stream,
+                        "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        body.len()
+                    )
+                    .unwrap();
                 }
             }
         });
@@ -797,7 +845,14 @@ mod tests {
         assert_eq!(release_signature(true, release), Ok(true));
         assert_eq!(release_signature(true, adhoc), Ok(false));
         assert_eq!(release_signature(false, unsigned), Ok(false));
-        for (success, output) in [(false, release), (false, adhoc), (true, unsigned), (true, ""), (false, "codesign: internal error"), (true, "Authority=Apple Development: Someone")] {
+        for (success, output) in [
+            (false, release),
+            (false, adhoc),
+            (true, unsigned),
+            (true, ""),
+            (false, "codesign: internal error"),
+            (true, "Authority=Apple Development: Someone"),
+        ] {
             assert!(release_signature(success, output).unwrap_err().starts_with("cannot determine app signature:"));
         }
     }
@@ -815,7 +870,10 @@ mod tests {
             stdout: Vec::new(),
             stderr: b"codesign: internal error".to_vec(),
         };
-        assert_eq!(prepare_macos_bundle(&work, &signature), Err("cannot determine app signature: codesign: internal error".into()));
+        assert_eq!(
+            prepare_macos_bundle(&work, &signature),
+            Err("cannot determine app signature: codesign: internal error".into())
+        );
         assert_eq!(std::fs::read_to_string(plist).unwrap(), "unchanged plist");
         assert_eq!(std::fs::read_dir(work.join("Contents")).unwrap().count(), 1);
         std::fs::remove_dir_all(work).unwrap();
@@ -826,7 +884,8 @@ mod tests {
     #[ignore = "downloads the current release; runs real codesign on isolated bundles"]
     fn macos_unpack_preserves_release_signature_and_prepares_dev_builds() {
         let version = env!("CARGO_PKG_VERSION");
-        let manifest: serde_json::Value = serde_json::from_str(&curl_text(&format!("{}/app/{version}/manifest.json", releases())).unwrap()).unwrap();
+        let manifest: serde_json::Value =
+            serde_json::from_str(&curl_text(&format!("{}/app/{version}/manifest.json", releases())).unwrap()).unwrap();
         let work = std::env::temp_dir().join(format!("teratron-signature-test-{}", std::process::id()));
         let signed = work.join("signed");
         let reference = work.join("reference");
@@ -835,11 +894,18 @@ mod tests {
         let entry = &manifest["targets"][target()];
         let app = unpack(entry["url"].as_str().unwrap(), entry["sha256"].as_str().unwrap(), &signed).unwrap();
         let signature = Command::new("/usr/bin/codesign").arg("-dvv").arg(&app).output().unwrap();
-        assert_eq!(release_signature(signature.status.success(), &String::from_utf8_lossy(&signature.stderr)), Ok(true));
+        assert_eq!(
+            release_signature(signature.status.success(), &String::from_utf8_lossy(&signature.stderr)),
+            Ok(true)
+        );
         run(Command::new("/usr/bin/codesign").args(["--verify", "--deep", "--strict"]).arg(&app)).unwrap();
         run(Command::new("tar").arg("-xzf").arg(signed.join("app.tar.gz")).arg("-C").arg(&reference)).unwrap();
         for file in ["Contents/Info.plist", "Contents/MacOS/TERATRON", "Contents/_CodeSignature/CodeResources"] {
-            assert_eq!(std::fs::read(app.join(file)).unwrap(), std::fs::read(reference.join(PACKED).join(file)).unwrap(), "{file} was modified");
+            assert_eq!(
+                std::fs::read(app.join(file)).unwrap(),
+                std::fs::read(reference.join(PACKED).join(file)).unwrap(),
+                "{file} was modified"
+            );
         }
         for kind in ["adhoc", "unsigned"] {
             let source = reference.join(PACKED);
@@ -862,7 +928,11 @@ mod tests {
             assert_eq!(release_signature(true, &signature), Ok(false));
             assert!(signature.lines().any(|line| line == "Signature=adhoc"));
             run(Command::new("/usr/bin/codesign").args(["--verify", "--deep", "--strict"]).arg(&app)).unwrap();
-            let path = Command::new("/usr/libexec/PlistBuddy").args(["-c", "Print :LSEnvironment:PATH"]).arg(app.join("Contents/Info.plist")).output().unwrap();
+            let path = Command::new("/usr/libexec/PlistBuddy")
+                .args(["-c", "Print :LSEnvironment:PATH"])
+                .arg(app.join("Contents/Info.plist"))
+                .output()
+                .unwrap();
             assert!(path.status.success());
             assert!(String::from_utf8_lossy(&path.stdout).contains("/opt/homebrew/bin"));
         }

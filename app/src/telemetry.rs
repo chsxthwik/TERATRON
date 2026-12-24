@@ -19,7 +19,9 @@ pub struct Observation {
     pub welcome: Option<String>,
 }
 
-pub fn collecting() -> bool { false }
+pub fn collecting() -> bool {
+    false
+}
 pub fn observe(_: Observation) {}
 pub fn command(_: &'static str) {}
 pub fn count(_: &'static str) {}

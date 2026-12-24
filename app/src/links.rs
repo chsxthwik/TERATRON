@@ -14,7 +14,8 @@ use std::sync::LazyLock;
 /// things when opened (`search-ms:`, `ms-msdt:`, `shell:`); those only reach a
 /// mod that asks for them.
 const SCHEMES: &[&str] = &[
-    "http", "https", "mailto", "ftp", "file", "ssh", "git", "tel", "magnet", "ipfs", "ipns", "gemini", "gopher", "news", "cursor", "vscode",
+    "http", "https", "mailto", "ftp", "file", "ssh", "git", "tel", "magnet", "ipfs", "ipns", "gemini", "gopher",
+    "news", "cursor", "vscode",
 ];
 
 /// Ghostty's default link pattern (`src/config/url.zig`), plus the editor
@@ -31,7 +32,8 @@ static PATTERN: LazyLock<Regex> = LazyLock::new(|| {
     let undotted = r"(?![\w\-.~:\/?#@!$&*+;=%]*\.)";
     let dotted_spaces = r"(?:(?<!:) (?!\w+:\/\/)(?!\.{0,2}\/)(?!~\/)[\w\-.~:\/?#@!$&*+;=%]*[\/.])*";
     let any_spaces = r"(?:(?<!:) (?!\w+:\/\/)(?!\.{0,2}\/)(?!~\/)[\w\-.~:\/?#@!$&*+;=%]+)*";
-    let rooted = r"(?:\.\.\/|\.\/|(?<!\w)~\/|(?:[\w][\w\-.]*\/)*(?<!\w)\$[A-Za-z_]\w*\/|\.[\w][\w\-.]*\/|(?<![\w~\/])\/(?!\/))";
+    let rooted =
+        r"(?:\.\.\/|\.\/|(?<!\w)~\/|(?:[\w][\w\-.]*\/)*(?<!\w)\$[A-Za-z_]\w*\/|\.[\w][\w\-.]*\/|(?<![\w~\/])\/(?!\/))";
     let scheme_url = format!("(?:{schemes})(?:{ipv6}|{scheme_chars}+{bracketed})+{no_trailing_punctuation}");
     let rooted_path = format!(
         "{rooted}(?:{dotted}{path_chars}+{dotted_spaces}{no_trailing_colon}|{undotted}{path_chars}+{any_spaces}{no_trailing_colon})"
@@ -86,7 +88,9 @@ pub enum Target {
 
 fn has_scheme(link: &str) -> bool {
     link.split_once(':').is_some_and(|(s, _)| {
-        s.len() > 1 && s.starts_with(|c: char| c.is_ascii_alphabetic()) && s.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))
+        s.len() > 1
+            && s.starts_with(|c: char| c.is_ascii_alphabetic())
+            && s.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c))
     })
 }
 
@@ -122,7 +126,8 @@ fn opens_as_url(link: &str) -> bool {
         // here names a share, and opening it connects to that host with the
         // person's credentials.
         return !cfg!(windows)
-            && handler_file_uri(link).is_some_and(|(host, _)| host.is_empty() || host.eq_ignore_ascii_case("localhost"))
+            && handler_file_uri(link)
+                .is_some_and(|(host, _)| host.is_empty() || host.eq_ignore_ascii_case("localhost"))
             && !file_url_runs(link, std::env::consts::OS);
     }
     SCHEMES.iter().any(|s| s.eq_ignore_ascii_case(scheme))
@@ -303,7 +308,8 @@ fn is_local_path(path: &Path) -> bool {
         use std::path::{Component, Prefix};
 
         let bytes = path.as_os_str().as_encoded_bytes();
-        if bytes.starts_with(br"\\") || bytes.starts_with(b"//")
+        if bytes.starts_with(br"\\")
+            || bytes.starts_with(b"//")
             || matches!(path.components().next(), Some(Component::Prefix(prefix))
                 if matches!(prefix.kind(), Prefix::UNC(..) | Prefix::VerbatimUNC(..) | Prefix::DeviceNS(..)))
         {
@@ -379,7 +385,9 @@ impl Resolved<'_> {
             let Some(rule) = rules.iter().find(|rule| match rule.kind {
                 Kind::Url => is_url && rule.pattern.is_match(raw),
                 Kind::File => file_spelling.is_some_and(|path| rule.pattern.is_match(path)),
-            }) else { continue };
+            }) else {
+                continue;
+            };
             let link = match rule.kind {
                 Kind::Url => url_link.get_or_insert_with(|| json!({"kind": "url", "raw": raw, "url": raw})),
                 Kind::File => file_link.get_or_insert_with(|| {
@@ -389,8 +397,12 @@ impl Resolved<'_> {
                     } else {
                         match &native {
                             Some(Target::File(path)) => Some(path.as_path()),
-                            _ if uri.is_some_and(|(host, _)| host.is_empty() || host.eq_ignore_ascii_case("localhost")) => {
-                                url_file = decoded.as_deref().map(file_url_path)
+                            _ if uri
+                                .is_some_and(|(host, _)| host.is_empty() || host.eq_ignore_ascii_case("localhost")) =>
+                            {
+                                url_file = decoded
+                                    .as_deref()
+                                    .map(file_url_path)
                                     .filter(|path| is_local_path(path) && path.exists());
                                 url_file.as_deref()
                             }
@@ -472,20 +484,107 @@ fn runs_when_opened(path: &Path, os: &str) -> bool {
     let programs: &[&str] = match os {
         // Most of Outlook's blocked attachment types, plus app packages.
         "windows" => &[
-            "exe", "com", "scr", "pif", "cpl", "msc", "msi", "msp", "mst", "msu", "bat", "cmd", "hta", "chm", "inf", "reg",
-            "vb", "vbs", "vbe", "js", "jse", "ws", "wsf", "wsc", "wsh", "sct", "shb", "shs", "msh", "msh1", "msh2", "mshxml",
-            "msh1xml", "msh2xml", "psc1", "psc2", "py", "pyw", "pyz", "pyzw", "pyc", "pyo",
-            "pl", "jar", "jnlp", "lnk", "url", "website", "scf", "ins", "isp", "gadget", "xbap", "xll", "diagcab", "theme",
-            "themepack", "deskthemepack", "settingcontent-ms", "search-ms", "searchconnector-ms", "library-ms",
-            "application", "appref-ms", "appinstaller", "appx", "appxbundle", "msix", "msixbundle",
+            "exe",
+            "com",
+            "scr",
+            "pif",
+            "cpl",
+            "msc",
+            "msi",
+            "msp",
+            "mst",
+            "msu",
+            "bat",
+            "cmd",
+            "hta",
+            "chm",
+            "inf",
+            "reg",
+            "vb",
+            "vbs",
+            "vbe",
+            "js",
+            "jse",
+            "ws",
+            "wsf",
+            "wsc",
+            "wsh",
+            "sct",
+            "shb",
+            "shs",
+            "msh",
+            "msh1",
+            "msh2",
+            "mshxml",
+            "msh1xml",
+            "msh2xml",
+            "psc1",
+            "psc2",
+            "py",
+            "pyw",
+            "pyz",
+            "pyzw",
+            "pyc",
+            "pyo",
+            "pl",
+            "jar",
+            "jnlp",
+            "lnk",
+            "url",
+            "website",
+            "scf",
+            "ins",
+            "isp",
+            "gadget",
+            "xbap",
+            "xll",
+            "diagcab",
+            "theme",
+            "themepack",
+            "deskthemepack",
+            "settingcontent-ms",
+            "search-ms",
+            "searchconnector-ms",
+            "library-ms",
+            "application",
+            "appref-ms",
+            "appinstaller",
+            "appx",
+            "appxbundle",
+            "msix",
+            "msixbundle",
         ],
         "macos" => &[
-            "app", "command", "tool", "terminal", "workflow", "action", "pkg", "mpkg", "prefpane", "jar", "webloc", "inetloc",
-            "fileloc", "mobileconfig",
+            "app",
+            "command",
+            "tool",
+            "terminal",
+            "workflow",
+            "action",
+            "pkg",
+            "mpkg",
+            "prefpane",
+            "jar",
+            "webloc",
+            "inetloc",
+            "fileloc",
+            "mobileconfig",
         ],
         // Desktop entries run their command; Wine and Java run their files.
         _ => &[
-            "desktop", "appimage", "run", "deb", "rpm", "snap", "flatpakref", "flatpakrepo", "jar", "exe", "com", "bat", "cmd",
+            "desktop",
+            "appimage",
+            "run",
+            "deb",
+            "rpm",
+            "snap",
+            "flatpakref",
+            "flatpakrepo",
+            "jar",
+            "exe",
+            "com",
+            "bat",
+            "cmd",
             "msi",
         ],
     };
@@ -512,10 +611,18 @@ fn open_system(arg: &std::ffi::OsStr) {
     wide.push(0);
     // ShellExecuteW can pump messages; never reenter GPUI while it handles a click.
     std::thread::spawn(move || {
-        let initialized = unsafe { CoInitializeEx(std::ptr::null(), (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) as u32) };
+        let initialized =
+            unsafe { CoInitializeEx(std::ptr::null(), (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) as u32) };
         // Explorer interprets '=' as its own arguments; the handler gets a literal target.
         let result = unsafe {
-            ShellExecuteW(std::ptr::null_mut(), std::ptr::null(), wide.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL)
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                std::ptr::null(),
+                wide.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                SW_SHOWNORMAL,
+            )
         } as isize;
         if result <= 32 {
             tracing::warn!("cannot open link: ShellExecuteW returned {result}");
@@ -561,7 +668,8 @@ mod tests {
             ("viewer".into(), rules(json!([{"kind": "file", "pattern": "\\.png$"}]))),
             ("browser".into(), rules(json!([{"kind": "url", "pattern": "^https?:"}]))),
             ("specialist".into(), localhost),
-        ].to_vec();
+        ]
+        .to_vec();
         let url = "http://localhost:8123/view.png?a=1#anchor";
         let hit = resolve(url, None, true).click(&active).unwrap();
         let payload = json!({"kind":"url", "raw":url, "url":url});
@@ -590,11 +698,15 @@ mod tests {
         #[cfg(unix)]
         std::fs::write(cwd.join("src/main.rs:7"), "").unwrap();
         let literal = if cfg!(unix) { "./src/main.rs:7" } else { "./src/main.rs" };
-        let active = vec![("editor".into(), rules(json!([
-            {"kind": "url", "pattern": r"^(?:https?://localhost:|tel:|file://nas/)"},
-            {"kind": "file", "pattern": r"\.(png|rs|txt|ini)$|^(\./src/main\.rs:7|src/\.\.)$"}
-        ])))];
-        let unmatched = vec![("unused".into(), rules(json!([{"kind":"file","pattern":"^$"},{"kind":"url","pattern":"^$"}])))];
+        let active = vec![(
+            "editor".into(),
+            rules(json!([
+                {"kind": "url", "pattern": r"^(?:https?://localhost:|tel:|file://nas/)"},
+                {"kind": "file", "pattern": r"\.(png|rs|txt|ini)$|^(\./src/main\.rs:7|src/\.\.)$"}
+            ])),
+        )];
+        let unmatched =
+            vec![("unused".into(), rules(json!([{"kind":"file","pattern":"^$"},{"kind":"url","pattern":"^$"}])))];
         let f = |path: &str| Some(Target::File(cwd.join(path)));
         let u = |url: &str| Some(Target::Url(url.into()));
         // Windows would look for a file URL it can't find here on a share.
@@ -603,9 +715,16 @@ mod tests {
         let full_url = "http://localhost:8123/view.png?a=1#anchor";
         let nas = "file://nas/tmp/plot.png";
         let slashed = cwd.join("plot.png").to_string_lossy().replace('\\', "/");
-        let encoded: String = slashed.bytes().map(|b| {
-            if b.is_ascii_alphanumeric() || b"/-._~:".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }
-        }).collect();
+        let encoded: String = slashed
+            .bytes()
+            .map(|b| {
+                if b.is_ascii_alphanumeric() || b"/-._~:".contains(&b) {
+                    (b as char).to_string()
+                } else {
+                    format!("%{b:02X}")
+                }
+            })
+            .collect();
         let root = if cfg!(windows) { "/" } else { "" };
         let file_uri = format!("file://localhost{root}{encoded}");
         let upper_uri = format!("FiLe://LOCALHOST{root}{encoded}");
@@ -617,13 +736,48 @@ mod tests {
             ("(http://localhost:8080/docs)", Some("docs"), false, Some((Url, localhost)), u(localhost), u(localhost)),
             (full_url, None, true, Some((Url, full_url)), u(full_url), u(full_url)),
             ("tel:12345", Some("12345"), false, Some((Url, "tel:12345")), u("tel:12345"), u("tel:12345")),
-            ("src/main.rs:12:5: error", Some("main.rs"), false, Some((File, "src/main.rs:12:5")), f("src/main.rs"), f("src/main.rs")),
-            ("src/main.rs:0:5", Some("main.rs"), false, Some((File, "src/main.rs:0:5")), f("src/main.rs"), f("src/main.rs")),
-            ("src/main.rs:12:0", Some("main.rs"), false, Some((File, "src/main.rs:12:0")), f("src/main.rs"), f("src/main.rs")),
+            (
+                "src/main.rs:12:5: error",
+                Some("main.rs"),
+                false,
+                Some((File, "src/main.rs:12:5")),
+                f("src/main.rs"),
+                f("src/main.rs"),
+            ),
+            (
+                "src/main.rs:0:5",
+                Some("main.rs"),
+                false,
+                Some((File, "src/main.rs:0:5")),
+                f("src/main.rs"),
+                f("src/main.rs"),
+            ),
+            (
+                "src/main.rs:12:0",
+                Some("main.rs"),
+                false,
+                Some((File, "src/main.rs:12:0")),
+                f("src/main.rs"),
+                f("src/main.rs"),
+            ),
             ("./src/main.rs:7", Some("main.rs"), false, Some((File, "./src/main.rs:7")), f(literal), f(literal)),
             ("src/..", Some(".."), false, Some((File, "src/..")), f("src/.."), f("src/..")),
-            ("./test folder/file.txt", Some("file.txt"), false, Some((File, "./test folder/file.txt")), f("./test folder/file.txt"), f("./test folder/file.txt")),
-            ("--out=$PWD/plot.png", Some("plot.png"), false, Some((File, "$PWD/plot.png")), f("plot.png"), f("plot.png")),
+            (
+                "./test folder/file.txt",
+                Some("file.txt"),
+                false,
+                Some((File, "./test folder/file.txt")),
+                f("./test folder/file.txt"),
+                f("./test folder/file.txt"),
+            ),
+            (
+                "--out=$PWD/plot.png",
+                Some("plot.png"),
+                false,
+                Some((File, "$PWD/plot.png")),
+                f("plot.png"),
+                f("plot.png"),
+            ),
             ("./x.png", Some("x.png"), false, Some((File, "./x.png")), None, None),
             ("./gone.rs:42:7", Some("gone.rs"), false, Some((File, "./gone.rs:42:7")), None, None),
             ("./plot.png", Some("plot.png"), true, Some((File, "./plot.png")), f("./plot.png"), None),
@@ -631,12 +785,40 @@ mod tests {
             (file_uri.as_str(), None, false, Some((File, file_uri.as_str())), uri_file.clone(), uri_file.clone()),
             (file_uri.as_str(), None, true, Some((File, file_uri.as_str())), uri_file, None),
             (upper_uri.as_str(), None, true, Some((File, upper_uri.as_str())), file_u(&upper_uri), None),
-            ("file:C:/Windows/win.ini", Some("win.ini"), true, Some((File, "file:C:/Windows/win.ini")), file_u("file:C:/Windows/win.ini"), None),
-            ("FiLe:C:/Windows/win.ini", None, true, Some((File, "FiLe:C:/Windows/win.ini")), file_u("FiLe:C:/Windows/win.ini"), None),
-            (r"file:C:\Windows\win.ini", None, true, Some((File, r"file:C:\Windows\win.ini")), file_u(r"file:C:\Windows\win.ini"), None),
+            (
+                "file:C:/Windows/win.ini",
+                Some("win.ini"),
+                true,
+                Some((File, "file:C:/Windows/win.ini")),
+                file_u("file:C:/Windows/win.ini"),
+                None,
+            ),
+            (
+                "FiLe:C:/Windows/win.ini",
+                None,
+                true,
+                Some((File, "FiLe:C:/Windows/win.ini")),
+                file_u("FiLe:C:/Windows/win.ini"),
+                None,
+            ),
+            (
+                r"file:C:\Windows\win.ini",
+                None,
+                true,
+                Some((File, r"file:C:\Windows\win.ini")),
+                file_u(r"file:C:\Windows\win.ini"),
+                None,
+            ),
             // Another computer's file: a mod can open it, the system can't.
             (nas, Some("plot.png"), false, Some((Url, nas)), None, None),
-            ("https://example.com/outside", Some("outside"), false, None, u("https://example.com/outside"), u("https://example.com/outside")),
+            (
+                "https://example.com/outside",
+                Some("outside"),
+                false,
+                None,
+                u("https://example.com/outside"),
+                u("https://example.com/outside"),
+            ),
             ("can't open plot.png", Some("plot.png"), false, None, None, None),
             ("peer/t7", Some("t7"), false, None, None, None),
         ];
@@ -655,8 +837,12 @@ mod tests {
                 match kind {
                     Url => json!({"kind":"url", "raw":expected_raw, "url":expected_raw}),
                     File => {
-                        let path = match &expected_pass { Some(Target::File(path)) => Some(path.as_path()), _ => None };
-                        let mut link = json!({"kind":"file", "raw":expected_raw, "path":path.map(Path::to_string_lossy)});
+                        let path = match &expected_pass {
+                            Some(Target::File(path)) => Some(path.as_path()),
+                            _ => None,
+                        };
+                        let mut link =
+                            json!({"kind":"file", "raw":expected_raw, "path":path.map(Path::to_string_lossy)});
                         let place = match expected_raw {
                             "src/main.rs:12:5" => Some((12, Some(5))),
                             "src/main.rs:12:0" => Some((12, None)),
@@ -682,7 +868,10 @@ mod tests {
             assert_eq!(click(&unmatched), expected_native.map(native_click), "no rule matched {text}");
         }
         let at = "peer/t7".len() - 1;
-        assert_eq!(terminal_address(&"peer/t7"[word("peer/t7", at).unwrap()], "t1", ["peer/t7"]).as_deref(), Some("peer/t7"));
+        assert_eq!(
+            terminal_address(&"peer/t7"[word("peer/t7", at).unwrap()], "t1", ["peer/t7"]).as_deref(),
+            Some("peer/t7")
+        );
         std::fs::remove_dir_all(cwd).unwrap();
     }
 
@@ -714,7 +903,9 @@ mod tests {
         std::fs::create_dir_all(dir.join("src")).unwrap();
         std::fs::write(dir.join("src/main.rs"), "").unwrap();
         let file = Some(Target::File(dir.join("src/main.rs")));
-        for link in ["src/main.rs:5-12", "src/main.rs#L42", "src/main.rs#L5-L12", "src/main.rs#L5-12", "src/main.rs#L5-12."] {
+        for link in
+            ["src/main.rs:5-12", "src/main.rs#L42", "src/main.rs#L5-L12", "src/main.rs#L5-12", "src/main.rs#L5-12."]
+        {
             assert_eq!(first(&format!("see {link} now")), Some(link), "{link}");
             assert_eq!(native_target(link, Some(&dir)), file, "{link}");
             assert_eq!(resolve(link, Some(&dir), true).native, None, "{link}");
@@ -743,9 +934,16 @@ mod tests {
         std::fs::write(dir.join("plot.png"), "").unwrap();
         let slashed = dir.to_string_lossy().replace('\\', "/");
         let root = if cfg!(windows) { "/" } else { "" };
-        let encoded: String = slashed.bytes().map(|b| {
-            if b.is_ascii_alphanumeric() || b"/-._~:".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }
-        }).collect();
+        let encoded: String = slashed
+            .bytes()
+            .map(|b| {
+                if b.is_ascii_alphanumeric() || b"/-._~:".contains(&b) {
+                    (b as char).to_string()
+                } else {
+                    format!("%{b:02X}")
+                }
+            })
+            .collect();
         let active = vec![
             ("files".into(), rules(json!([{"kind":"file", "pattern":r"\.png$"}]))),
             ("urls".into(), rules(json!([{"kind":"url", "pattern":"(?i)^file:"}]))),
@@ -828,12 +1026,20 @@ mod tests {
 
     #[test]
     fn dispatch_keeps_passing_in_order_and_stops_on_handled_or_error() {
-        use std::{future::{Future, ready}, pin::pin, task::{Context, Poll, Waker}};
+        use std::{
+            future::{Future, ready},
+            pin::pin,
+            task::{Context, Poll, Waker},
+        };
 
         for (second, expected, calls) in [
             (Ok("pass"), Ok(false), 3),
             (Ok("handled"), Ok(true), 2),
-            (Ok("invalid"), Err(("second".to_owned(), "handleLink returned \"invalid\"; expected \"handled\" or \"pass\"".into())), 2),
+            (
+                Ok("invalid"),
+                Err(("second".to_owned(), "handleLink returned \"invalid\"; expected \"handled\" or \"pass\"".into())),
+                2,
+            ),
             (Err("tunnel failed"), Err(("second".to_owned(), "tunnel failed".into())), 2),
         ] {
             let mut visited = Vec::new();
@@ -851,7 +1057,9 @@ mod tests {
 
     #[test]
     fn only_known_schemes_reach_the_system_opener() {
-        for url in ["https://a.com/x", "HTTP://a.com", "Mailto:me@a.com", "ssh://box", "vscode://file/a.rs", "magnet:?xt=1"] {
+        for url in
+            ["https://a.com/x", "HTTP://a.com", "Mailto:me@a.com", "ssh://box", "vscode://file/a.rs", "magnet:?xt=1"]
+        {
             assert_eq!(native_target(url, None), Some(Target::Url(url.into())), "{url}");
         }
         // OSC 8 lets a program put any of these behind any text.
@@ -889,7 +1097,12 @@ mod tests {
 
     #[test]
     fn file_urls_to_programs_never_reach_the_system() {
-        for url in ["file:///tmp/evil.desktop", "file:///tmp/evil%2Edesktop", "file:///tmp/evil.desktop?x", "file:///tmp/%FF.desktop"] {
+        for url in [
+            "file:///tmp/evil.desktop",
+            "file:///tmp/evil%2Edesktop",
+            "file:///tmp/evil.desktop?x",
+            "file:///tmp/%FF.desktop",
+        ] {
             assert!(file_url_runs(url, "linux"), "{url}");
         }
         assert!(!file_url_runs("file:///tmp/notes.txt", "linux"));
@@ -905,7 +1118,8 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn share_paths_are_never_checked() {
-        for link in [r"\\nas\share\a.txt", "//nas/share/a.txt", "file:////nas/share/a.txt", r"\\?\UNC\nas\share\a.txt"] {
+        for link in [r"\\nas\share\a.txt", "//nas/share/a.txt", "file:////nas/share/a.txt", r"\\?\UNC\nas\share\a.txt"]
+        {
             assert_eq!(native_target(link, None), None, "{link}");
         }
     }
@@ -978,13 +1192,19 @@ mod tests {
             ("and links in it. links https://yahoo.com mailto:test@example.com ssh://1.2.3.4", "https://yahoo.com"),
             ("also match http://example.com non-secure links", "http://example.com"),
             ("match tel://+12123456789 phone numbers", "tel://+12123456789"),
-            ("match with query url https://example.com?query=1&other=2 and more text.", "https://example.com?query=1&other=2"),
+            (
+                "match with query url https://example.com?query=1&other=2 and more text.",
+                "https://example.com?query=1&other=2",
+            ),
             (
                 "url with dashes [mode 2027](https://github.com/contour-terminal/terminal-unicode-core) for better unicode support",
                 "https://github.com/contour-terminal/terminal-unicode-core",
             ),
             ("dot.http://example.com", "http://example.com"),
-            ("weird characters https://example.com/~user/?query=1&other=2#hash and more", "https://example.com/~user/?query=1&other=2#hash"),
+            (
+                "weird characters https://example.com/~user/?query=1&other=2#hash and more",
+                "https://example.com/~user/?query=1&other=2#hash",
+            ),
             ("square brackets https://example.com/[foo] and more", "https://example.com/[foo]"),
             (
                 "[13]:TooManyStatements: TempFile#assign_temp_file_to_entity has approx 7 statements [https://example.com/docs/Too-Many-Statements.md]",
@@ -1012,9 +1232,15 @@ mod tests {
             ("Serving HTTP on :: port 8000 (http://[::]:8000/)", "http://[::]:8000/"),
             ("IPv6 address https://[2001:db8::1]:8080/path", "https://[2001:db8::1]:8080/path"),
             ("IPv6 localhost http://[::1]:3000", "http://[::1]:3000"),
-            ("Complex IPv6 https://[2001:db8:85a3:8d3:1319:8a2e:370:7348]:443/", "https://[2001:db8:85a3:8d3:1319:8a2e:370:7348]:443/"),
+            (
+                "Complex IPv6 https://[2001:db8:85a3:8d3:1319:8a2e:370:7348]:443/",
+                "https://[2001:db8:85a3:8d3:1319:8a2e:370:7348]:443/",
+            ),
             ("IPv6 with path https://[2001:db8::1]/path/to/resource", "https://[2001:db8::1]/path/to/resource"),
-            ("IPv6 with query https://[2001:db8::1]:8080/api?param=value&other=123", "https://[2001:db8::1]:8080/api?param=value&other=123"),
+            (
+                "IPv6 with query https://[2001:db8::1]:8080/api?param=value&other=123",
+                "https://[2001:db8::1]:8080/api?param=value&other=123",
+            ),
             ("IPv6 compressed http://[2001:db8::]:80/", "http://[2001:db8::]:80/"),
             ("IPv6 multiple zeros http://[2001:0:0:0:0:0:0:1]", "http://[2001:0:0:0:0:0:0:1]"),
             ("IPv6 link-local https://[fe80::1234:5678:9abc]", "https://[fe80::1234:5678:9abc]"),
@@ -1025,7 +1251,10 @@ mod tests {
             ("../test folder/file.txt", "../test folder/file.txt"),
             ("/tmp/test folder/file.txt", "/tmp/test folder/file.txt"),
             ("/tmp/test  folder/file.txt", "/tmp/test"),
-            ("diff --git a/src/font/shaper/harfbuzz.zig b/src/font/shaper/harfbuzz.zig", "a/src/font/shaper/harfbuzz.zig"),
+            (
+                "diff --git a/src/font/shaper/harfbuzz.zig b/src/font/shaper/harfbuzz.zig",
+                "a/src/font/shaper/harfbuzz.zig",
+            ),
             ("/tmp/foo /tmp/bar", "/tmp/foo"),
             ("/tmp/foo.txt /tmp/bar.txt", "/tmp/foo.txt"),
             ("src/config/url.zig", "src/config/url.zig"),
@@ -1056,14 +1285,29 @@ mod tests {
         for (input, expect) in cases {
             assert_eq!(first(input), Some(expect), "{input:?}");
         }
-        for input in ["input/output", "foo/bar", "$10/bar", "$10/$20", "$10/bar.txt", "foo/bar,baz.txt", "foo$BAR/baz.txt", "foo~/bar.txt", "// foo bar", "//foo"] {
+        for input in [
+            "input/output",
+            "foo/bar",
+            "$10/bar",
+            "$10/$20",
+            "$10/bar.txt",
+            "foo/bar,baz.txt",
+            "foo$BAR/baz.txt",
+            "foo~/bar.txt",
+            "// foo bar",
+            "//foo",
+        ] {
             assert_eq!(first(input), None, "{input:?}");
         }
     }
 
     #[test]
     fn query_links_keep_their_full_target() {
-        for url in ["https://example.com/?a=1&b=2", "https://localhost:17480/login?t=abc%3D%3D", "file:///C:/Windows/System32/winver.exe"] {
+        for url in [
+            "https://example.com/?a=1&b=2",
+            "https://localhost:17480/login?t=abc%3D%3D",
+            "file:///C:/Windows/System32/winver.exe",
+        ] {
             let text = format!("Dashboard: {url}");
             let range = find(&text, text.find(url).unwrap()).unwrap();
             assert_eq!(&text[range.clone()], url);
@@ -1189,7 +1433,13 @@ mod tests {
         let slashed = path.to_str().unwrap().replace('\\', "/");
         let encoded: String = slashed
             .bytes()
-            .map(|b| if b.is_ascii_alphanumeric() || b"/-._~:".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
+            .map(|b| {
+                if b.is_ascii_alphanumeric() || b"/-._~:".contains(&b) {
+                    (b as char).to_string()
+                } else {
+                    format!("%{b:02X}")
+                }
+            })
             .collect();
         let root = if cfg!(windows) { "/" } else { "" };
         let file = Some(Target::File(path.clone()));

@@ -65,7 +65,7 @@ if [[ $os == linux || $os == windows ]]; then
   dir="$work/teratron"
   mkdir -p "$dir"
   if [[ $os == windows ]]; then cp "$bin/teratron.exe" "$dir/"; else cp "$bin/teratron" "$dir/"; fi
-  cp assets/icons/teratron-ui-icon-clean.svg "$dir/teratron.svg"
+  cp assets/icons/teratron.svg "$dir/teratron.svg"
   cp LICENSE THIRD-PARTY-NOTICES "$dir/"
   notices_path=teratron/THIRD-PARTY-NOTICES
   tar -czf "$out" -C "$work" teratron

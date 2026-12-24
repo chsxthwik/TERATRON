@@ -3,7 +3,7 @@ TERATRON third-party notices
 Regenerate with just notices. See licenses/README.md.
 
 Input-SHA256: 4b36cd01f4def7ca9a02dd642a1d700e5abf621d86bd24dbb67da55c1409f3fa Cargo.lock
-Input-SHA256: 711a71f7a446c5a5d1a8ef04615a6e97f8a838826b91596db9529f7e6ec34018 Cargo.toml
+Input-SHA256: e8b1c80811c7f668dca1f591d044d0892c75d398d4de2fc37d487d599ee83592 Cargo.toml
 Input-SHA256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4 LICENSE
 Input-SHA256: e58cb0de2dde300bcda769ca993fde2737f42c0274082f038621ab22975a49e2 about.toml
 Input-SHA256: 84a7a98c82140fb12c37fe42b93805baa16024cb3e5acc599b7ffe612c55d847 assets/fonts/LICENSE-SymbolsNerdFont.txt
@@ -11,7 +11,7 @@ Input-SHA256: 30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad a
 Input-SHA256: e5e56b793839774266243b8dd89c618f2962f098a2076757a5f2839c27eaaabd assets/fonts/OFL.txt
 Input-SHA256: 9ccb6b1a96db08162bbeea238747fcf1e6d08537260f92529ae2eebe74d0f1b3 crates/ghostty-sys/Cargo.toml
 Input-SHA256: fbc6bf4ca768aadc8a6fed045721777034e8d4e2679af7cac7facac54dbce432 crates/ghostty-sys/build.rs
-Input-SHA256: af06b5a592dd910dcac990dfd1ea6bf289f255f639c1600d8863f55379d26746 crates/teratron-shell/Cargo.toml
+Input-SHA256: 189aab48f54e67a67a456442f2be6d4d23ab19a6fdadebbf0d56a2b9838c9a6f crates/teratron-shell/Cargo.toml
 Input-SHA256: d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811 crates/teratron-shell/LICENSE-APACHE
 Input-SHA256: cd6a0e1b53913eb4f2559b79aae3b7877b41e9c559c56a0231501cbd0fe2ad3a crates/teratron-shell/rquickjs-compat/Cargo.toml
 Input-SHA256: add9d7531d1b21646317a8958e38fc727506fa39d24bdecb44154d943c82753a defaults/icons/LICENSE-LobeHub.txt
@@ -32,7 +32,7 @@ Input-SHA256: f8ac2c75e7f629a87565c80d61ff9fe5aa15cdea0bda997d52a4dc13fdbd19cb l
 Input-SHA256: 5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177 licenses/Zig.txt
 Input-SHA256: d25e82e26acd42ca3ccc9993622631163425b869b9e16284226d534cff6470f2 licenses/highway-BSD3.txt
 Input-SHA256: 43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1 licenses/highway.txt
-Input-SHA256: 67551346bb922b3f705f3cdfc37749a15f190c20c8dc5b95da557bb1a207a876 licenses/inventory.json
+Input-SHA256: ea5b097767831ef3fcac2f6bef346f4a0eadc7ba32f234111afed0fff88ac7e8 licenses/inventory.json
 Input-SHA256: f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af licenses/musl.txt
 Input-SHA256: 204bbed08ddeeecb362b4da36d3479a0167b7356a9d6024a24f9833affbe228a licenses/simdutf-TH.txt
 Input-SHA256: fc8dbc04e03ad4efc08a647ffe7f995b811a95bc04c0e85a56d5277c6593fa5f licenses/simdutf.txt
@@ -21772,7 +21772,7 @@ Creative Commons may be contacted at creativecommons.org.
 
 ----------------------------------------------------------------------
 TERATRON logo artwork
-Drawn for TERATRON by QUANTUM (assets/icons/teratron-ui-icon-clean.svg). TERATRON 98 artwork is drawn by defaults/mods/win98/art/generate.ts, under the app's Apache-2.0 license.
+Drawn for TERATRON by QUANTUM (assets/icons/teratron.svg). TERATRON 98 artwork is drawn by defaults/mods/win98/art/generate.ts, under the app's Apache-2.0 license.
 
 --- LICENSE ---
 Apache License
