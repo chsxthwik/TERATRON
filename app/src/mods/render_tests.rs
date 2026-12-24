@@ -804,7 +804,7 @@ impl gpui::Render for RootedView {
 
 #[gpui::test]
 fn a_mod_hears_a_pinch_only_over_its_element(cx: &mut TestAppContext) {
-    use gpui::{AppContext as _, Modifiers, PinchEvent, TouchPhase, VisualTestContext, point, px};
+    use gpui::{Modifiers, PinchEvent, TouchPhase, VisualTestContext, point, px};
 
     cx.update(teratron_shell::init);
     let staged = Staged::new();
