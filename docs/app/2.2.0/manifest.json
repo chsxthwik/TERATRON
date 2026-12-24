@@ -1,0 +1,15 @@
+{
+  "version": "2.2.0",
+  "core_min": "0.1.11",
+  "notes": "TERATRON 2.2.0",
+  "targets": {
+    "linux-x86_64": {
+      "url": "https://github.com/chsxthwik/TERATRON/releases/download/v2.2.0/teratron-linux-x86_64.tar.gz",
+      "sha256": "03e2b90aca43c6cae30ce8ef11c5810b1ec1f29f9d678d85a8e6a9bca71f2a38"
+    },
+    "windows-x86_64": {
+      "url": "https://github.com/chsxthwik/TERATRON/releases/download/v2.2.0/teratron-windows-x86_64.tar.gz",
+      "sha256": "fcf859be5705ed1e39b869a21cd713c15491ab9f9bbff22d81766719c591d267"
+    }
+  }
+}

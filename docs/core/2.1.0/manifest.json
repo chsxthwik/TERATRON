@@ -4,16 +4,16 @@
   "notes": "teratron-core 2.1.0",
   "targets": {
     "linux-aarch64": {
-      "url": "https://github.com/chsxthwik/TERATRON/releases/download/v2.1.0/teratron-core-linux-aarch64.tar.gz",
-      "sha256": "c4ad61b209965f185c616c363e12b18a3535287777c108777b2ba2b2795d31fc"
+      "url": "https://github.com/chsxthwik/TERATRON/releases/download/v2.2.0/teratron-core-linux-aarch64.tar.gz",
+      "sha256": "6faca5d6436e47bb0712e6ad22bc64fcb0448c74267fdbb475a871ce5dee3b42"
     },
     "linux-x86_64": {
-      "url": "https://github.com/chsxthwik/TERATRON/releases/download/v2.1.0/teratron-core-linux-x86_64.tar.gz",
-      "sha256": "d2a54ca76eb100c2d0788e4c19dd7921561d3ce1b30a02d23624af42a1bf4ddf"
+      "url": "https://github.com/chsxthwik/TERATRON/releases/download/v2.2.0/teratron-core-linux-x86_64.tar.gz",
+      "sha256": "3216caefc46d704acaad8a2ecbfa544ebd55c7dc111254ae28fd2057bdd0acae"
     },
     "windows-x86_64": {
-      "url": "https://github.com/chsxthwik/TERATRON/releases/download/v2.1.0/teratron-core-windows-x86_64.zip",
-      "sha256": "504600b577c5bb66e357bf20ddce5618462dc50ed0ed68e1b15a3ff100024a9e"
+      "url": "https://github.com/chsxthwik/TERATRON/releases/download/v2.2.0/teratron-core-windows-x86_64.zip",
+      "sha256": "3eb2145e4bd2f30109a43825a6180df16454ad6f4833f149ddc8bb1422c2eed4"
     }
   }
 }
